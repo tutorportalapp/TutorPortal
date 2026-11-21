@@ -142,19 +142,47 @@
       if (s) {
         const name = (s.user.user_metadata && s.user.user_metadata.display_name) || s.user.email;
         slot.innerHTML = '';
-        const who = document.createElement('span');
-        who.className = 'who';
-        who.textContent = name;
         const pl = await TP.plan().catch(() => ({}));
-        const badge = document.createElement('a');
-        badge.href = 'pricing.html';
-        if (pl.pro) { badge.className = 'plan-badge'; badge.textContent = 'Pro'; badge.title = 'Your plan'; }
-        else { badge.className = 'btn primary upgrade-btn'; badge.textContent = 'Upgrade'; }
-        const out = document.createElement('button');
-        out.className = 'btn';
-        out.textContent = 'Log out';
-        out.onclick = TP.signOut;
-        slot.append(who, badge, out);
+        const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+        const wrap = mk('div', 'acct');
+        const btn = mk('button', 'btn acct-btn');
+        btn.type = 'button';
+        btn.setAttribute('aria-haspopup', 'menu');
+        btn.setAttribute('aria-expanded', 'false');
+        btn.append(mk('span', 'acct-name', name));
+        if (pl.pro) btn.append(mk('span', 'plan-badge', 'Pro'));
+        btn.insertAdjacentHTML('beforeend', '<svg class="chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>');
+        const menu = mk('div', 'acct-menu');
+        menu.setAttribute('role', 'menu');
+        menu.hidden = true;
+        const head = mk('div', 'acct-head');
+        head.append(mk('div', 'acct-email', s.user.email || name), mk('div', 'acct-plan', pl.pro ? (pl.status === 'trialing' ? 'Pro (free trial)' : 'Pro plan') : 'Free plan'));
+        menu.append(head);
+        const item = (label, onClick, href) => {
+          const e = href ? mk('a', 'acct-item', label) : mk('button', 'acct-item', label);
+          if (href) e.href = href; else { e.type = 'button'; e.onclick = onClick; }
+          e.setAttribute('role', 'menuitem');
+          menu.append(e);
+          return e;
+        };
+        if (!pl.pro) item('Upgrade to Pro', null, 'pricing.html');
+        if (pl.hasCustomer) {
+          const m = item('Manage subscription', async () => {
+            m.textContent = 'Opening\u2026'; m.disabled = true;
+            try { await TP.manageBilling(); }
+            catch (err) { m.textContent = 'Manage subscription'; m.disabled = false; alert(err.message); }
+          });
+        }
+        item('Pricing and plans', null, 'pricing.html');
+        item('History', null, 'history.html');
+        const out = item('Log out', TP.signOut);
+        out.classList.add('acct-out');
+        const close = () => { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
+        btn.onclick = (e) => { e.stopPropagation(); const open = menu.hidden; menu.hidden = !open; btn.setAttribute('aria-expanded', String(open)); if (open) (menu.querySelector('.acct-item') || btn).focus(); };
+        document.addEventListener('click', (e) => { if (!wrap.contains(e.target)) close(); });
+        wrap.addEventListener('keydown', (e) => { if (e.key === 'Escape') { close(); btn.focus(); } });
+        wrap.append(btn, menu);
+        slot.append(wrap);
       }
     },
   };
