@@ -18,95 +18,118 @@
 <link rel="stylesheet" href="css/style.css">
 <script src="js/ui.js"></script>
 </head>
-<body>
+<body class="lib">
 <header class="site-header">
-  <div class="wrap masthead">
-    <div class="mast-left">
-      <p class="eyebrow">New South Wales · Mathematics Advanced</p>
-      <a class="brand" href="index.html">TutorPortal</a>
-    </div>
-    <div class="mast-right">
-      <p class="stats-line" id="mastStats"></p>
-      <div class="toolbar">
-        <a class="btn" href="library.html?focus=1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg> Search</a>
-        <span id="authSlot"><a class="btn primary" href="login.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg> Sign In</a></span>
-      </div>
+  <div class="wrap hdr">
+    <a class="brand" href="index.html">TutorPortal</a>
+    <nav class="nav" id="siteNav" aria-label="Main">
+      <a href="library.html" class="active" aria-current="page">Library</a>
+      <a href="builder.html">Builder</a>
+      <a href="pricing.html">Pricing</a>
+      <button type="button" class="nav-theme" data-theme-toggle><span class="tt-label">Switch to light mode</span></button>
+    </nav>
+    <div class="hdr-right">
+      <a class="btn primary build-btn" href="builder.html">Build a paper</a>
+      <button type="button" class="btn icon-btn" id="themeBtn" data-theme-toggle></button>
+      <span id="authSlot"><a class="btn signin" href="login.html" aria-label="Sign in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span class="signin-text">Sign in</span></a></span>
+      <button type="button" class="btn icon-btn menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="siteNav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </div>
   </div>
-  <div class="nav-wrap"><div class="wrap"><nav class="nav">
-      <a href="index.html">Home</a>
-      <a href="library.html" class="active">Library</a>
-      <a href="builder.html">Builder</a>
-      <a href="history.html">History</a>
-      <a href="pricing.html">Pricing</a>
-  </nav></div></div>
 </header>
 
+<section class="wrap lib-intro no-print" id="libIntro">
+  <h1 class="page-title">Mathematics Advanced question library</h1>
+  <p class="page-sub">Browse trial paper questions by topic, school and year.</p>
+</section>
+
 <section class="wrap lo-box" id="loggedOut" hidden>
-  <p class="eyebrow">Mathematics Advanced question library</p>
-  <h1 class="page-title">Log in to browse the library</h1>
+  <h2 class="lo-title">Log in to browse the library</h2>
   <p class="page-sub">The library holds <strong id="loTotal">thousands of past-paper questions</strong> from NSW trial papers, searchable by school, year, topic and difficulty. Star the ones you like and build them into a practice paper.</p>
   <p class="page-sub">Creating a profile is free and takes a minute.</p>
   <div class="pb-actions"><a class="btn primary" href="login.html?signup=1&amp;next=library.html">Sign up free</a><a class="btn" href="login.html?next=library.html">Log in</a></div>
   <p class="hint">Just looking? <a href="builder.html">Try the Builder preview</a> without an account.</p>
 </section>
 
-<section class="wrap lib-intro no-print" id="libIntro" hidden>
-  <h1 class="page-title">Mathematics Advanced question library</h1>
-  <p class="page-sub">Browse trial paper questions by topic, school and year, star the ones you want, then build them into a practice paper.</p>
-</section>
-
 <div class="wrap plan-note no-print" id="libPlan" hidden><p><span id="libPlanText"></span> <a href="pricing.html">See Pro</a></p></div>
 
 <div class="shell" id="gate-main" hidden>
-  <aside class="side">
+  <aside class="side no-print" id="filterPanel" aria-label="Filters">
+    <div class="side-top">
+      <h2 class="side-h" id="filtersTitle">Filters</h2>
+      <button type="button" class="linkbtn" id="reset">Clear all</button>
+      <button type="button" class="btn sheet-close" id="sheetClose" aria-label="Close filters">&times;</button>
+    </div>
     <button type="button" class="starred" id="starBox" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></svg> <span>Starred only</span></button>
     <div id="filters"></div>
     <h2 class="side-h">Topics</h2>
     <div id="topics"></div>
-    <p style="margin:18px 0 0"><button class="btn" id="reset" style="width:100%">Clear filters</button></p>
+    <div class="sheet-foot"><button type="button" class="btn primary" id="sheetDone">Show results</button></div>
   </aside>
+  <div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
 
-  <main class="main">
-    <p class="page-sub" id="sub">Loading...</p>
-    <div class="lib-search no-print" id="libSearch">
-      <input type="text" id="q" placeholder="Search, e.g. Abbotsleigh 2023 or chain rule" autocomplete="off" aria-label="Search papers and questions">
-      <a class="btn primary" href="builder.html">Build a paper</a>
-    </div>
-    <div class="tabs">
-      <div class="seg" id="view" role="group" aria-label="Library section">
-        <button data-v="papers" class="on">Papers</button>
-        <button data-v="questions">Questions</button>
+  <main class="main" id="main">
+    <div class="lib-bar no-print">
+      <div class="seg" id="view" role="tablist" aria-label="Library section">
+        <button type="button" role="tab" id="tab-papers" aria-controls="papersView" aria-selected="true" data-v="papers" class="on" tabindex="0">Papers</button>
+        <button type="button" role="tab" id="tab-questions" aria-controls="questionsView" aria-selected="false" data-v="questions" tabindex="-1">Questions</button>
       </div>
-      <span class="msg" id="shown" aria-live="polite"></span>
-    </div>
-
-    <!-- Papers -->
-    <section id="papersView">
-      <div class="statstrip" id="strip"></div>
-      <div class="controls">
-        <div class="seg" id="sort" role="group" aria-label="Sort papers">
-          <button data-s="school" class="on">By school</button>
-          <button data-s="year">By year</button>
+      <div class="lib-search">
+        <label class="sr-only" for="q">Search papers and questions</label>
+        <input type="search" id="q" placeholder="Search papers or topics" autocomplete="off">
+      </div>
+      <div class="lib-end">
+        <button type="button" class="btn filters-btn" id="filtersBtn" aria-haspopup="dialog" aria-controls="filterPanel" aria-expanded="false">Filters <span class="count" id="filterCount" hidden>0</span></button>
+        <div class="groupby" id="groupWrap"><label for="groupBy">Group by</label>
+          <select id="groupBy"><option value="school">School</option><option value="year">Year</option></select>
+        </div>
+        <div class="shufflewrap" id="shuffleWrap" hidden>
+          <button type="button" class="btn" id="shuffle">Shuffle questions</button>
+          <button type="button" class="btn" id="unshuffle" hidden>Back to paper order</button>
         </div>
       </div>
-      <div class="idx-head"><span></span><span>№</span><span>School &amp; year</span><span>Questions</span><span>Marks</span><span></span></div>
-      <div id="list"></div>
+    </div>
+
+    <div class="chips no-print" id="chips" role="group" aria-label="Active filters" hidden></div>
+    <p class="msg res-count" id="shown" role="status" aria-live="polite">Loading the library&hellip;</p>
+
+    <div class="skel-list" id="skel" aria-hidden="true">
+      <div class="skel-row"></div><div class="skel-row"></div><div class="skel-row"></div><div class="skel-row"></div><div class="skel-row"></div><div class="skel-row"></div>
+    </div>
+
+    <h2 class="sr-only" id="resHead">Papers</h2>
+
+    <!-- Papers -->
+    <section id="papersView" role="tabpanel" aria-labelledby="tab-papers" hidden>
+      <div class="statstrip" id="strip"></div>
+      <div class="tablewrap">
+        <table class="idx" id="paperTable">
+          <caption class="sr-only">Past papers. Select a paper's name to see its details.</caption>
+          <thead><tr>
+            <th scope="col" class="c-star"><span class="sr-only">Star</span></th>
+            <th scope="col" class="c-year">Year</th>
+            <th scope="col">Paper</th>
+            <th scope="col" class="c">Questions</th>
+            <th scope="col" class="c">Marks</th>
+            <th scope="col" class="b">Type</th>
+          </tr></thead>
+        </table>
+      </div>
+      <div id="papersEmpty"></div>
     </section>
 
     <!-- Questions -->
-    <section id="questionsView" hidden>
-      <div class="controls">
-        <button class="btn" id="shuffle">Shuffle questions</button>
-        <button class="btn" id="unshuffle" hidden>Back to paper order</button>
-      </div>
+    <section id="questionsView" role="tabpanel" aria-labelledby="tab-questions" hidden>
       <div id="qlist"></div>
       <div class="pager" id="pager"></div>
     </section>
   </main>
 </div>
 
-<footer class="site-footer"><div class="wrap"><p class="foot-src">All questions are sourced from NSW school papers found at <a href="https://thsconline.com.au/" rel="noopener" target="_blank">https://thsconline.com.au/</a></p>TutorPortal is an independent tool for tutors and students. Not affiliated with NESA or any school. <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></div></footer>
+<div class="starbar no-print" id="starBar" role="region" aria-label="Starred questions" hidden>
+  <a class="btn primary" id="starBarBtn" href="builder.html?starred=1">Build a paper from 0 starred</a>
+</div>
+
+<footer class="site-footer"><div class="wrap"><p class="foot-src">All questions are sourced from NSW school papers found at <a href="https://thsconline.com.au/" rel="noopener" target="_blank">thsconline.com.au</a></p>TutorPortal is an independent tool for tutors and students. Not affiliated with NESA or any school. <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></div></footer>
 <script src="js/config.js"></script>
 <script src="js/auth.js"></script>
 <script src="js/paper-render.js"></script>

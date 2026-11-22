@@ -149,6 +149,8 @@
         btn.type = 'button';
         btn.setAttribute('aria-haspopup', 'menu');
         btn.setAttribute('aria-expanded', 'false');
+        btn.insertAdjacentHTML('beforeend', '<svg class="acct-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>');
+        btn.setAttribute('aria-label', 'Account menu: ' + name);
         btn.append(mk('span', 'acct-name', name));
         if (pl.pro) btn.append(mk('span', 'plan-badge', 'Pro'));
         btn.insertAdjacentHTML('beforeend', '<svg class="chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>');
@@ -173,8 +175,11 @@
             catch (err) { m.textContent = 'Manage subscription'; m.disabled = false; alert(err.message); }
           });
         }
-        item('Pricing and plans', null, 'pricing.html');
         item('History', null, 'history.html');
+        const th = mk('button', 'acct-item', null);
+        th.type = 'button'; th.setAttribute('role', 'menuitem'); th.setAttribute('data-theme-toggle', '');
+        th.append(mk('span', 'tt-label', 'Switch to light mode'));
+        menu.append(th);
         const out = item('Log out', TP.signOut);
         out.classList.add('acct-out');
         const close = () => { menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
@@ -183,6 +188,8 @@
         wrap.addEventListener('keydown', (e) => { if (e.key === 'Escape') { close(); btn.focus(); } });
         wrap.append(btn, menu);
         slot.append(wrap);
+        const tb = document.getElementById('themeBtn'); if (tb) tb.hidden = true;
+        if (window.TPUI) TPUI.themeButton();
       }
     },
   };

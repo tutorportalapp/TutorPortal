@@ -10,26 +10,39 @@
   const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
   const MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
 
-  function themeButton() {
-    const bar = document.querySelector('.toolbar');
-    if (!bar || document.getElementById('themeBtn')) return;
-    const b = document.createElement('button');
-    b.id = 'themeBtn';
-    b.type = 'button';
-    b.className = 'btn icon-btn';
-    const paint = () => {
-      const light = root.dataset.theme === 'light';
-      b.innerHTML = light ? MOON : SUN;
-      b.setAttribute('aria-label', light ? 'Switch to dark mode' : 'Switch to light mode');
-      b.title = light ? 'Dark mode' : 'Light mode';
-    };
-    b.addEventListener('click', () => {
-      root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
-      try { localStorage.setItem('tp.theme', root.dataset.theme); } catch {}
-      paint();
+  function paintTheme() {
+    const light = root.dataset.theme === 'light';
+    document.querySelectorAll('[data-theme-toggle]').forEach((b) => {
+      const lab = b.querySelector('.tt-label');
+      if (lab) lab.textContent = light ? 'Switch to dark mode' : 'Switch to light mode';
+      else {
+        b.innerHTML = light ? MOON : SUN;
+        b.setAttribute('aria-label', light ? 'Switch to dark mode' : 'Switch to light mode');
+        b.title = light ? 'Dark mode' : 'Light mode';
+      }
     });
-    paint();
-    bar.prepend(b);
+  }
+  // Wires every [data-theme-toggle] control (header icon, phone menu row, account menu row). Safe to call again for new ones.
+  function themeButton() {
+    document.querySelectorAll('[data-theme-toggle]').forEach((b) => {
+      if (b.dataset.wired) return;
+      b.dataset.wired = '1';
+      b.addEventListener('click', () => {
+        root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+        try { localStorage.setItem('tp.theme', root.dataset.theme); } catch {}
+        paintTheme();
+      });
+    });
+    paintTheme();
+  }
+  // Phone menu button: shows/hides the main nav.
+  function menuButton() {
+    const btn = document.getElementById('menuBtn'), nav = document.getElementById('siteNav');
+    if (!btn || !nav) return;
+    const set = (open) => { nav.classList.toggle('open', open); btn.setAttribute('aria-expanded', String(open)); };
+    btn.addEventListener('click', (e) => { e.stopPropagation(); set(!nav.classList.contains('open')); });
+    document.addEventListener('click', (e) => { if (!nav.contains(e.target) && e.target !== btn) set(false); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.classList.contains('open')) { set(false); btn.focus(); } });
   }
 
   // ---- toast ----
@@ -98,6 +111,7 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     themeButton();
+    menuButton();
     const main = document.querySelector('main');
     if (main && !document.querySelector('.skip')) {
       main.id = main.id || 'main-content';
@@ -138,5 +152,5 @@
     primary: { label: 'See Pro', href: 'pricing.html' },
   });
 
-  window.TPUI = { toast, empty, reduced, dialog, proPrompt };
+  window.TPUI = { toast, empty, reduced, dialog, proPrompt, themeButton };
 })();

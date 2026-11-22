@@ -597,10 +597,12 @@
       LOCKED = UNITS.filter((u) => u.parts[0].locked);
       UNITS = UNITS.filter((u) => !u.parts[0].locked); // locked questions only appear in the Library; they cannot be built into a paper
       if (!PRO) markFree();
-      if (PREVIEW) TP.metaLine().then((t) => { $('mastStats').textContent = t; }); else TP.stats(ROWS);
+      if (!PREVIEW) TP.stats(ROWS);
       renderChoose();
       wire();
       TP.tutorName().then((n) => { $('tutor').value = n; });
+      // From the Library's "Build a paper from N starred" bar (Pro only).
+      if (PRO && new URLSearchParams(location.search).get('starred') === '1') { const o = $('optStarred'); o.checked = true; o.dispatchEvent(new Event('change')); }
       const open = new URLSearchParams(location.search).get('paper');
       if (open && PRO) openSaved(open);
       $('loadMsg').textContent = PREVIEW ? '' : `${UNITS.length} questions from ${new Set(ROWS.map((r) => r.s + r.y)).size} papers`;

@@ -20,26 +20,21 @@
 </head>
 <body>
 <header class="site-header">
-  <div class="wrap masthead">
-    <div class="mast-left">
-      <p class="eyebrow">New South Wales · Mathematics Advanced</p>
-      <a class="brand" href="index.html">TutorPortal</a>
-    </div>
-    <div class="mast-right">
-      <p class="stats-line" id="mastStats"></p>
-      <div class="toolbar">
-        <a class="btn" href="library.html?focus=1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg> Search</a>
-        <span id="authSlot"><a class="btn primary" href="login.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg> Sign In</a></span>
-      </div>
+  <div class="wrap hdr">
+    <a class="brand" href="index.html">TutorPortal</a>
+    <nav class="nav" id="siteNav" aria-label="Main">
+      <a href="library.html">Library</a>
+      <a href="builder.html" class="active" aria-current="page">Builder</a>
+      <a href="pricing.html">Pricing</a>
+      <button type="button" class="nav-theme" data-theme-toggle><span class="tt-label">Switch to light mode</span></button>
+    </nav>
+    <div class="hdr-right">
+      <a class="btn primary build-btn" href="builder.html">Build a paper</a>
+      <button type="button" class="btn icon-btn" id="themeBtn" data-theme-toggle></button>
+      <span id="authSlot"><a class="btn signin" href="login.html" aria-label="Sign in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span class="signin-text">Sign in</span></a></span>
+      <button type="button" class="btn icon-btn menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="siteNav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </div>
   </div>
-  <div class="nav-wrap"><div class="wrap"><nav class="nav">
-      <a href="index.html">Home</a>
-      <a href="library.html">Library</a>
-      <a href="builder.html" class="active">Builder</a>
-      <a href="history.html">History</a>
-      <a href="pricing.html">Pricing</a>
-  </nav></div></div>
 </header>
 
 <section class="wrap lib-intro no-print" id="buildIntro" hidden>

@@ -15,6 +15,11 @@
   let rank = null; // Map unitKey -> random number while shuffled
 
   const paperKey = (x) => `${x.school}|${x.year}`;
+  const FILTER_KEYS = ['school', 'year', 'topic', 'level', 'type'];
+  const FILTER_LABEL = { school: 'School', year: 'Year', topic: 'Topic', level: 'Difficulty', type: 'Type' };
+  const valueLabel = (k, v) => (k === 'level' ? TPR.LEVELS[v] : k === 'type' ? (v === 'I' ? 'Multiple choice' : 'Written response') : v);
+  let focusAfter = null; // data-key of a control to re-focus after a redraw
+  let resultCount = 0;
 
   function prepare(rows) {
     UNITS = TPR.buildUnits(rows);
@@ -116,71 +121,76 @@
       const on = await TP.favs.toggle(kind, key);
       b.classList.toggle('on', on);
       b.setAttribute('aria-pressed', String(on));
-      if (f.star) draw();
+      if (f.star) draw(); else updateStarBar();
     });
     return b;
   }
 
+  function resetAll() { FILTER_KEYS.forEach((k) => f[k].clear()); Object.assign(f, { star: false, text: '', page: 0 }); sync(); draw(); }
   function emptyFor(what) {
-    const reset = () => { for (const k of ['school', 'year', 'topic', 'level', 'type']) f[k].clear(); Object.assign(f, { star: false, text: '', page: 0 }); sync(); draw(); };
-    const noFilters = !f.text && ['school', 'year', 'topic', 'level', 'type'].every((k) => f[k].size === 0);
+    const noFilters = !f.text && FILTER_KEYS.every((k) => f[k].size === 0);
     if (f.star && noFilters) {
-      return TPUI.empty(`No starred ${what} yet`, `Click the star beside a ${what === 'papers' ? 'paper' : 'question'} to save it here for next time.`, [{ label: `Show all ${what}`, onClick: reset, primary: true }]);
+      return TPUI.empty(`No starred ${what} yet`, `Click the star beside a ${what === 'papers' ? 'paper' : 'question'} to save it here for next time.`, [{ label: `Show all ${what}`, onClick: resetAll, primary: true }]);
     }
-    return TPUI.empty(`No ${what} match those filters`, 'Try removing a filter or searching for something broader.', [{ label: 'Clear filters', onClick: reset, primary: true }]);
+    return TPUI.empty('No results', `No ${what} match those filters. Try removing a filter or searching for something broader.`, [{ label: 'Clear filters', onClick: resetAll, primary: true }]);
   }
 
-  // ---- papers view ----
+  // ---- papers view (a real table: Year, Paper, Questions, Marks, Type) ----
   function drawPapers() {
     const list = PAPERS.filter(paperOk);
+    resultCount = list.length;
     const qs = list.reduce((s, p) => s + p.units.length, 0);
     const years = list.map((p) => p.year);
-    const range = years.length ? (Math.min(...years) === Math.max(...years) ? String(years[0]) : `${Math.min(...years)}–${Math.max(...years)}`) : '–';
+    const range = years.length ? (Math.min(...years) === Math.max(...years) ? String(years[0]) : `${Math.min(...years)}\u2013${Math.max(...years)}`) : '\u2013';
     $('strip').innerHTML = [['Papers', list.length], ['Questions', qs], ['Schools', new Set(list.map((p) => p.school)).size], ['Years covered', range]]
       .map(([l, v]) => `<div class="stat"><span>${l}</span><b>${v}</b></div>`).join('');
     $('shown').textContent = `Showing ${list.length} of ${PAPERS.length} papers`;
-    $('sort').querySelectorAll('button').forEach((b) => { b.classList.toggle('on', b.dataset.s === f.sort); b.setAttribute('aria-pressed', String(b.dataset.s === f.sort)); });
+    $('groupBy').value = f.sort;
 
-    const L = $('list');
-    L.innerHTML = '';
-    if (!list.length) { L.append(emptyFor('papers')); return; }
-    const bySchool = f.sort === 'school';
-    const sorted = list.slice().sort((a, b) =>
-      f.sort === 'year' ? a.year - b.year || a.school.localeCompare(b.school)
-      : a.school.localeCompare(b.school) || b.year - a.year);
-    let lastSchool = null, n = 0;
-    sorted.forEach((p) => {
-      if (bySchool && p.school !== lastSchool) {
-        lastSchool = p.school;
-        const g = sorted.filter((x) => x.school === p.school);
-        L.append(el('div', { class: 'grp' }, el('h3', { text: p.school }), el('span', { text: `${g.length} paper${g.length === 1 ? '' : 's'}` })));
-      }
-      n++;
-      const isOpen = openKey === p.key;
-      const row = el('div', { class: 'irow' + (isOpen ? ' open' : ''), role: 'button', tabindex: '0', 'aria-expanded': String(isOpen) },
-        starBtn('paper', p.key, `${p.school} ${p.year}`),
-        el('span', { class: 'yr', text: bySchool ? String(p.year) : String(n).padStart(2, '0') }),
-        el('span', { class: 'nm', text: `${p.school} ${p.year}` }),
-        el('span', { class: 'c', text: `${p.units.length} questions` }),
-        el('span', { class: 'c', text: `${p.marks} marks` }),
-        el('span', { class: 'b' }, el('span', { class: 'badge', text: 'Trial' })));
-      const toggle = () => { openKey = isOpen ? null : p.key; draw(); };
-      row.addEventListener('click', toggle);
-      row.addEventListener('keydown', (e) => { if (e.target === row && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggle(); } });
-      L.append(row);
-      if (isOpen) {
-        const tags = el('div', { class: 'tags' });
-        [...p.modules].sort().forEach((m) => tags.append(el('span', { class: 'badge', text: m })));
-        const view = el('button', { class: 'btn', text: 'View its questions' });
-        view.addEventListener('click', () => { f.school = new Set([p.school]); f.year = new Set([String(p.year)]); f.view = 'questions'; f.page = 0; sync(); draw(); window.scrollTo(0, 0); });
-        L.append(el('div', { class: 'detail' },
-          el('div', {},
-            el('div', { class: 't', text: `${p.school} ${p.year} · Maths Advanced` }),
-            el('p', { text: `${p.mc} multiple choice · ${p.wr} written response · ${p.marks} marks` }),
-            tags),
-          el('div', { class: 'h-acts' }, view,
-            el('a', { class: 'btn primary', href: `builder.html?school=${encodeURIComponent(p.school)}`, text: `Build from ${p.school}` }))));
-      }
+    const T = $('paperTable');
+    T.querySelectorAll('tbody').forEach((n) => n.remove());
+    const E = $('papersEmpty');
+    E.replaceChildren();
+    T.hidden = !list.length;
+    if (!list.length) { E.append(emptyFor('papers')); return; }
+    const byYear = f.sort === 'year';
+    const sorted = list.slice().sort((a, b) => byYear ? b.year - a.year || a.school.localeCompare(b.school) : a.school.localeCompare(b.school) || b.year - a.year);
+    const groupOf = (p) => (byYear ? String(p.year) : p.school);
+    const groups = [];
+    sorted.forEach((p) => { const g = groupOf(p); const last = groups[groups.length - 1]; if (last && last.name === g) last.items.push(p); else groups.push({ name: g, items: [p] }); });
+    groups.forEach((g) => {
+      const tb = el('tbody');
+      tb.append(el('tr', { class: 'gh' }, el('th', { scope: 'colgroup', colspan: '6' }, el('div', { class: 'grp' }, el('h3', { text: g.name }), el('span', { text: `${g.items.length} paper${g.items.length === 1 ? '' : 's'}` })))));
+      g.items.forEach((p) => {
+        const isOpen = openKey === p.key;
+        const did = 'detail-' + p.key.replace(/[^A-Za-z0-9]/g, '-');
+        const name = el('button', { class: 'rt', type: 'button', 'aria-expanded': String(isOpen), 'aria-controls': did, 'data-key': p.key, text: `${p.school} ${p.year}` });
+        const row = el('tr', { class: 'prow' + (isOpen ? ' open' : '') },
+          el('td', { class: 'c-star' }, starBtn('paper', p.key, `${p.school} ${p.year}`)),
+          el('td', { class: 'yr', text: String(p.year) }),
+          el('th', { scope: 'row', class: 'nm' }, name),
+          el('td', { class: 'c', text: `${p.units.length} questions` }),
+          el('td', { class: 'c', text: `${p.marks} marks` }),
+          el('td', { class: 'b' }, el('span', { class: 'badge', text: 'Trial' })));
+        const toggle = () => { openKey = isOpen ? null : p.key; focusAfter = p.key; draw(); };
+        name.addEventListener('click', (e) => { e.stopPropagation(); toggle(); });
+        row.addEventListener('click', (e) => { if (!e.target.closest('button, a')) toggle(); }); // mouse convenience; the name button is the keyboard control
+        tb.append(row);
+        if (isOpen) {
+          const tags = el('div', { class: 'tags' });
+          [...p.modules].sort().forEach((m) => tags.append(el('span', { class: 'badge', text: m })));
+          const view = el('button', { class: 'btn', type: 'button', text: 'View its questions' });
+          view.addEventListener('click', () => { f.school = new Set([p.school]); f.year = new Set([String(p.year)]); f.view = 'questions'; f.page = 0; sync(); draw(); window.scrollTo(0, 0); });
+          tb.append(el('tr', { class: 'drow', id: did }, el('td', { colspan: '6' }, el('div', { class: 'detail' },
+            el('div', {},
+              el('div', { class: 't', text: `${p.school} ${p.year} \u00b7 Maths Advanced` }),
+              el('p', { text: `${p.mc} multiple choice \u00b7 ${p.wr} written response \u00b7 ${p.marks} marks` }),
+              tags),
+            el('div', { class: 'h-acts' }, view,
+              el('a', { class: 'btn primary', href: `builder.html?school=${encodeURIComponent(p.school)}`, text: `Build from ${p.school}` }))))));
+        }
+      });
+      T.append(tb);
     });
   }
 
@@ -216,7 +226,8 @@
       : a.school.localeCompare(b.school) || b.year - a.year || (a.sec === b.sec ? 0 : a.sec === 'I' ? -1 : 1) || Number(a.q) - Number(b.q)));
     const pages = Math.max(1, Math.ceil(list.length / PAGE));
     f.page = Math.min(f.page, pages - 1);
-    $('shown').textContent = `${list.length} of ${UNITS.length} questions${rank ? ' · shuffled' : ''}`;
+    resultCount = list.length;
+    $('shown').textContent = `${list.length} of ${UNITS.length} questions${rank ? ' \u00b7 shuffled' : ''}`;
     $('unshuffle').hidden = !rank;
     const L = $('qlist');
     L.innerHTML = '';
@@ -237,16 +248,58 @@
     }
   }
 
+  function renderChips() {
+    const box = $('chips');
+    box.replaceChildren();
+    const items = [];
+    FILTER_KEYS.forEach((k) => {
+      if (k === 'type' && f.view !== 'questions') return; // the type filter only applies to questions
+      [...f[k]].forEach((v) => items.push([`${FILTER_LABEL[k]}: ${valueLabel(k, v)}`, () => { f[k].delete(v); after(); }]));
+    });
+    if (f.star) items.push(['Starred only', () => { f.star = false; after(); }]);
+    if (text()) items.push([`Search: ${f.text.trim()}`, () => { f.text = ''; after(); }]);
+    items.forEach(([label, remove]) => {
+      const b = el('button', { class: 'fchip', type: 'button', 'aria-label': `Remove filter ${label}` }, document.createTextNode(label + ' '), el('span', { 'aria-hidden': 'true', text: '\u00d7' }));
+      b.addEventListener('click', remove);
+      box.append(b);
+    });
+    if (items.length > 1) { const c = el('button', { class: 'linkbtn', type: 'button', text: 'Clear all' }); c.addEventListener('click', resetAll); box.append(c); }
+    box.hidden = items.length === 0;
+    const n = FILTER_KEYS.reduce((t, k) => t + (k === 'type' && f.view !== 'questions' ? 0 : f[k].size), 0) + (f.star ? 1 : 0);
+    $('filterCount').textContent = String(n);
+    $('filterCount').hidden = n === 0;
+    $('filtersBtn').setAttribute('aria-label', n ? `Filters, ${n} active` : 'Filters');
+    $('reset').hidden = n === 0 && !text();
+  }
+  const after = () => { f.page = 0; sync(); draw(); };
+
   function draw() {
     const q = f.view === 'questions';
     $('papersView').hidden = q;
     $('questionsView').hidden = !q;
     $('typeBox').hidden = !q;
-    $('view').querySelectorAll('button').forEach((b) => { b.classList.toggle('on', b.dataset.v === f.view); b.setAttribute('aria-pressed', String(b.dataset.v === f.view)); });
-    $('sub').textContent = q
-      ? 'Every question in the database. Star the ones you like and filter to your starred list.'
-      : 'Past trial papers in the database. Click a paper for details, or use the filters to narrow the list.';
+    $('groupWrap').hidden = q;
+    $('shuffleWrap').hidden = !q;
+    $('resHead').textContent = q ? 'Questions' : 'Papers';
+    $('view').querySelectorAll('button').forEach((b) => {
+      const on = b.dataset.v === f.view;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-selected', String(on));
+      b.tabIndex = on ? 0 : -1;
+    });
     q ? drawQuestions() : drawPapers();
+    renderChips();
+    $('sheetDone').textContent = `Show ${resultCount} result${resultCount === 1 ? '' : 's'}`;
+    updateStarBar();
+    if (focusAfter) { const t = document.querySelector(`.rt[data-key="${CSS.escape(focusAfter)}"]`); focusAfter = null; if (t) t.focus(); }
+  }
+
+  // Sticky bar for Pro users who have starred questions. Free accounts cannot star, so they never see it.
+  function updateStarBar() {
+    const n = PRO ? TP.favs.set.question.size : 0;
+    $('starBar').hidden = n === 0;
+    document.body.classList.toggle('has-starbar', n > 0);
+    $('starBarBtn').textContent = `Build a paper from ${n} starred`;
   }
 
   const setStarBox = () => { $('starBox').classList.toggle('on', f.star); $('starBox').setAttribute('aria-pressed', String(f.star)); };
@@ -259,14 +312,68 @@
     refresh();
   };
 
+  // ---- filters sheet (phones and tablets) ----
+  const narrow = window.matchMedia('(max-width: 900px)');
+  let sheetFrom = null;
+  function openSheet() {
+    const side = $('filterPanel');
+    sheetFrom = document.activeElement;
+    side.classList.add('open');
+    side.setAttribute('role', 'dialog');
+    side.setAttribute('aria-modal', 'true');
+    $('sheetBackdrop').hidden = false;
+    $('filtersBtn').setAttribute('aria-expanded', 'true');
+    document.body.classList.add('no-scroll');
+    $('sheetClose').focus();
+  }
+  function closeSheet() {
+    const side = $('filterPanel');
+    if (!side.classList.contains('open')) return;
+    side.classList.remove('open');
+    side.removeAttribute('role');
+    side.removeAttribute('aria-modal');
+    $('sheetBackdrop').hidden = true;
+    $('filtersBtn').setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('no-scroll');
+    if (sheetFrom && document.contains(sheetFrom)) sheetFrom.focus();
+  }
+
   function wire() {
     $('starBox').addEventListener('click', () => { if (!PRO) { TPUI.proPrompt('Starring and filtering to your starred questions'); return; } f.star = !f.star; setStarBox(); f.page = 0; draw(); });
     $('q').addEventListener('input', () => { f.text = $('q').value; f.page = 0; draw(); });
-    $('sort').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { f.sort = b.dataset.s; draw(); } });
-    $('view').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { f.view = b.dataset.v; f.page = 0; draw(); } });
+    $('groupBy').addEventListener('change', () => { f.sort = $('groupBy').value; draw(); });
+    const tabs = [...$('view').querySelectorAll('button')];
+    const pick = (b) => { f.view = b.dataset.v; f.page = 0; draw(); };
+    tabs.forEach((b, i) => {
+      b.addEventListener('click', () => pick(b));
+      b.addEventListener('keydown', (e) => {
+        const to = e.key === 'ArrowRight' ? (i + 1) % tabs.length : e.key === 'ArrowLeft' ? (i + tabs.length - 1) % tabs.length : e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : -1;
+        if (to < 0) return;
+        e.preventDefault();
+        pick(tabs[to]);
+        tabs[to].focus();
+      });
+    });
     $('shuffle').addEventListener('click', () => { rank = new Map(UNITS.map((u) => [u.key, Math.random()])); f.page = 0; draw(); });
     $('unshuffle').addEventListener('click', () => { rank = null; f.page = 0; draw(); });
-    $('reset').addEventListener('click', () => { for (const k of ['school', 'year', 'topic', 'level', 'type']) f[k].clear(); Object.assign(f, { star: false, text: '', page: 0 }); sync(); draw(); });
+    $('reset').addEventListener('click', resetAll);
+    $('filtersBtn').addEventListener('click', openSheet);
+    $('sheetClose').addEventListener('click', closeSheet);
+    $('sheetDone').addEventListener('click', closeSheet);
+    $('sheetBackdrop').addEventListener('click', closeSheet);
+    document.addEventListener('keydown', (e) => {
+      const side = $('filterPanel');
+      if (!side.classList.contains('open')) return;
+      if (e.key === 'Escape') { e.preventDefault(); closeSheet(); return; }
+      if (e.key === 'Tab') { // keep focus inside the open sheet
+        const els = [...side.querySelectorAll('button, input, summary, a[href]')].filter((n) => n.offsetParent !== null);
+        if (!els.length) return;
+        const first = els[0], last = els[els.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    });
+    narrow.addEventListener('change', () => { if (!narrow.matches) closeSheet(); });
   }
 
   TP.isPreview()
@@ -281,12 +388,13 @@
     .then(() => TP.plan())
     .then((pl) => {
       PRO = !!pl.pro;
-      $('gate-main').hidden = false; $('libSearch').hidden = false; $('libIntro').hidden = false;
+      $('gate-main').hidden = false;
       return Promise.all([TP.loadData(), PRO ? TP.favs.load() : null]);
     })
     .then(([[rows, diag]]) => {
       DIAG = diag;
       prepare(rows);
+      $('skel').hidden = true;
       TP.stats(rows.filter((r) => !r.locked).concat(rows.filter((r) => r.locked)));
       if (!PRO) {
         const n = UNITS.filter((u) => u.locked).length;
@@ -299,5 +407,5 @@
       draw();
       if (qs.get('focus')) $('q').focus();
     })
-    .catch(() => { $('gate-main').hidden = false; $('sub').textContent = 'Could not load the library. Please refresh or log in again.'; });
+    .catch(() => { $('gate-main').hidden = false; $('skel').hidden = true; $('shown').textContent = 'Could not load the library. Please refresh or log in again.'; });
 })();
