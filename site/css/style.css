@@ -452,3 +452,11 @@ dialog.tp-dialog p { margin: 0 0 18px; color: var(--muted); }
 .notice { border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 12px 16px; margin: 0 0 18px; }
 .notice.ok { border-color: var(--accent); }
 .pricing .faq { padding-top: 0; }
+
+/* Library search sits inside the main column, under the intro line */
+.lib-search { display: flex; gap: 12px; margin: 4px 0 16px; }
+.lib-search input { flex: 1; min-width: 0; }
+.lib-search .btn { padding: 0 20px; white-space: nowrap; }
+@media (max-width: 560px) { .lib-search { flex-direction: column; } .lib-search .btn { padding: 11px; text-align: center; } }
+.foot-src { margin: 0 0 8px; }
+.foot-src a { word-break: break-all; }

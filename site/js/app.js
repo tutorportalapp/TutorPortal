@@ -381,6 +381,7 @@
 
   function renderPaper() {
     $('choose').hidden = true;
+    $('buildIntro').hidden = true;
     $('preview').hidden = false; // must be visible so the page heights can be measured
     const wrap = $('pages'), keyWrap = $('keyPages');
     wrap.hidden = false; keyWrap.hidden = false;
@@ -505,6 +506,7 @@
     $('back').addEventListener('click', () => {
       $('preview').hidden = true;
       $('choose').hidden = false;
+      $('buildIntro').hidden = false;
     });
     for (const id of ['optCover', 'optLines', 'optFormulas']) $(id).addEventListener('change', () => { if (current) { renderPaper(); saveHistory(true); } });
     $('viewSeg').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setView(b.dataset.v); });
@@ -538,6 +540,7 @@
     $('gate-main').classList.add('solo');
     $('choose').before($('previewBanner')); // stays visible after the paper is built
     $('previewBanner').hidden = false;
+    $('availSummary').hidden = true;
     $('fullControls').hidden = true;
     $('previewControls').hidden = false;
     $('complete').hidden = true;
@@ -586,7 +589,7 @@
   TP.isPreview()
     .then((p) => { PREVIEW = p; return p ? null : TP.requireLogin(); })
     .then(() => TP.plan())
-    .then((pl) => { PRO = !!pl.pro; $('gate-main').hidden = false; if (PREVIEW) setupPreview(); else if (!PRO) setupFree(); else setupPro(); return TP.loadData(); })
+    .then((pl) => { PRO = !!pl.pro; $('gate-main').hidden = false; $('buildIntro').hidden = false; if (PREVIEW) setupPreview(); else if (!PRO) setupFree(); else setupPro(); return TP.loadData(); })
     .then(([rows, diag]) => {
       ROWS = rows;
       DIAG = diag;

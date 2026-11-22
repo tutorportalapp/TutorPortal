@@ -193,7 +193,7 @@
   }
   var uid = 0;
   function prepareSvg(svg, label) {        // hydrate, unique ids, sensible on-page size
-    var s = hydrateSvg(svg), n = ++uid, ids = {};
+    var s = hydrateSvg(svg.replace(/<text\b[^>]*>\s*Blank answer box[^<]*<\/text>/gi, '')), n = ++uid, ids = {};
     s.replace(/\sid="([^"]+)"/g, function (m, id) { ids[id] = 1; return m; });
     Object.keys(ids).forEach(function (id) {
       var nid = 'f' + n + '-' + id;

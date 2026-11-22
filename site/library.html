@@ -42,11 +42,6 @@
   </nav></div></div>
 </header>
 
-<div class="searchrow no-print" id="libSearch" hidden><div class="wrap">
-  <input type="text" id="q" placeholder="Search, e.g. Abbotsleigh 2023 or chain rule" autocomplete="off" aria-label="Search papers and questions">
-  <a class="btn primary" href="builder.html">Build a paper</a>
-</div></div>
-
 <section class="wrap lo-box" id="loggedOut" hidden>
   <p class="eyebrow">Mathematics Advanced question library</p>
   <h1 class="page-title">Log in to browse the library</h1>
@@ -74,6 +69,10 @@
 
   <main class="main">
     <p class="page-sub" id="sub">Loading...</p>
+    <div class="lib-search no-print" id="libSearch">
+      <input type="text" id="q" placeholder="Search, e.g. Abbotsleigh 2023 or chain rule" autocomplete="off" aria-label="Search papers and questions">
+      <a class="btn primary" href="builder.html">Build a paper</a>
+    </div>
     <div class="tabs">
       <div class="seg" id="view" role="group" aria-label="Library section">
         <button data-v="papers" class="on">Papers</button>
@@ -107,7 +106,7 @@
   </main>
 </div>
 
-<footer class="site-footer"><div class="wrap">TutorPortal is an independent tool for tutors and students. Not affiliated with NESA or any school. <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></div></footer>
+<footer class="site-footer"><div class="wrap"><p class="foot-src">All questions are sourced from NSW school papers found at <a href="https://thsconline.com.au/" rel="noopener" target="_blank">https://thsconline.com.au/</a></p>TutorPortal is an independent tool for tutors and students. Not affiliated with NESA or any school. <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></div></footer>
 <script src="js/config.js"></script>
 <script src="js/auth.js"></script>
 <script src="js/paper-render.js"></script>

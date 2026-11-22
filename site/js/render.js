@@ -203,7 +203,7 @@
       if (seen.has(f.svg)) continue;
       seen.add(f.svg);
       const d = el('div', { class: 'fig' });
-      d.innerHTML = f.svg; // our own stored SVGs
+      d.innerHTML = f.svg.replace(/<text\b[^>]*>\s*Blank answer box[^<]*<\/text>/gi, ''); // our own stored SVGs; answer boxes stay empty
       d.setAttribute('role', 'img');
       d.setAttribute('aria-label', f.label ? `Diagram: ${f.label}` : 'Diagram for this question');
       out.push(d);
