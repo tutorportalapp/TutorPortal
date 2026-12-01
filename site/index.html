@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0e1015">
+<meta name="theme-color" content="#FCFAF6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0C1826" media="(prefers-color-scheme: dark)">
 <title>Mathematics Advanced Practice Papers | TutorPortal</title>
 <meta name="description" content="Build Mathematics Advanced practice papers for Year 11 and Year 12 in seconds. Choose topics, length and difficulty, then print student and tutor copies.">
 <link rel="canonical" href="https://tutorportalapp.github.io/TutorPortal/">
@@ -15,94 +16,391 @@
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Mathematics Advanced Practice Papers | TutorPortal">
 <meta name="twitter:description" content="Build Mathematics Advanced practice papers for Year 11 and Year 12 in seconds. Choose topics, length and difficulty, then print student and tutor copies.">
-<link rel="stylesheet" href="css/style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/home.css">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can students use TutorPortal?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Tutors and students can both use it."}}, {"@type": "Question", "name": "Is TutorPortal free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, there is a free plan: 2 papers a week and half of the question bank. TutorPortal Pro is $5.99 a month (or $59.99 a year) and adds saved history, starred questions, cover pages, every question and no weekly limit, with a 7-day free trial."}}, {"@type": "Question", "name": "Does TutorPortal have Year 11 and Year 12 worksheets?", "acceptedAnswer": {"@type": "Answer", "text": "You can build topic worksheets or full practice papers for Year 11 (Preliminary) and Year 12 (HSC) Mathematics Advanced."}}, {"@type": "Question", "name": "Are answers included?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Every paper has an Answer key view. Print the paper on its own for a student copy, or print the answer key as a tutor copy. These are answers only, not worked solutions."}}, {"@type": "Question", "name": "Are the questions rewritten?", "acceptedAnswer": {"@type": "Answer", "text": "No. Questions appear in their original wording."}}, {"@type": "Question", "name": "What question types are there?", "acceptedAnswer": {"@type": "Answer", "text": "Section I (multiple choice) and Section II (written response)."}}, {"@type": "Question", "name": "Can I choose the difficulty?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Filter by difficulty, topic and school before you build."}}, {"@type": "Question", "name": "Do diagrams come with the questions?", "acceptedAnswer": {"@type": "Answer", "text": "Yes."}}, {"@type": "Question", "name": "Can I report a mistake or ask for a school or year to be added?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, use the form below."}}, {"@type": "Question", "name": "Is TutorPortal affiliated with NESA or any school?", "acceptedAnswer": {"@type": "Answer", "text": "No. It's an independent tool."}}]}</script>
 <script src="js/ui.js"></script>
+<script>
+// First visit with no saved choice: follow the device (light unless the device is set to dark). The switch in the header still saves a choice for every page.
+try { if (!localStorage.getItem('tp.theme')) document.documentElement.dataset.theme = (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; } catch (e) { document.documentElement.dataset.theme = 'light'; }
+</script>
 </head>
-<body>
-<header class="site-header">
-  <div class="wrap hdr">
-    <a class="brand" href="index.html">TutorPortal</a>
-    <nav class="nav" id="siteNav" aria-label="Main">
+<body class="tp-body">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<defs>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.7 2.7L16 9.5"/></symbol>
+<symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l4-1 11-11a2.1 2.1 0 0 0-3-3L5 16z"/><path d="M14 7l3 3"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+
+<symbol id="a-plot" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice">
+<rect width="600" height="400" class="f0"/>
+<circle cx="506" cy="336" r="78" class="f2"/>
+<path d="M60 0V400M120 0V400M180 0V400M240 0V400M300 0V400M360 0V400M420 0V400M480 0V400M540 0V400M0 80H600M0 160H600M0 240H600M0 320H600" class="st sc-1" stroke-width="2"/>
+<path d="M0 240H600M300 0V400" class="st sc-3" stroke-width="3"/>
+<path d="M120 40Q300 400 480 40" class="st sc-4" stroke-width="8"/>
+<path d="M110 75L330 295" class="st sc-l" stroke-width="4"/>
+<circle cx="210" cy="175" r="14" class="f3 sc-l" stroke-width="4"/>
+</symbol>
+
+<symbol id="a-waves" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice">
+<rect width="600" height="400" class="f0"/>
+<circle cx="468" cy="118" r="88" class="f2"/>
+<path d="M0 250C90 170 190 170 280 250S470 330 600 240V400H0Z" class="f1"/>
+<path d="M0 290C90 210 190 210 280 290S470 370 600 280V400H0Z" class="f3"/>
+<path d="M0 335C90 265 190 265 280 335S470 405 600 330V400H0Z" class="f4"/>
+<path d="M0 250C90 170 190 170 280 250S470 330 600 240" class="st sc-l" stroke-width="4"/>
+<circle cx="140" cy="190" r="13" class="fl"/><circle cx="140" cy="190" r="6" class="f4"/>
+</symbol>
+
+<symbol id="a-shapes" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice">
+<rect width="600" height="400" class="f0"/>
+<circle cx="450" cy="150" r="108" class="f1"/>
+<path d="M80 340V90L380 340Z" class="f3"/>
+<rect x="440" y="262" width="76" height="76" rx="16" transform="rotate(18 478 300)" class="f4"/>
+<path d="M80 300H120V340" class="st sc-l" stroke-width="4"/>
+<path d="M310 340A70 70 0 0 1 326 295" class="st sc-l" stroke-width="4"/>
+<circle cx="380" cy="340" r="10" class="fl"/><circle cx="80" cy="90" r="10" class="fl"/>
+</symbol>
+
+<symbol id="a-data" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice">
+<rect width="600" height="400" class="f0"/>
+<path d="M40 56H560M40 96H560M40 136H560" class="st sc-1" stroke-width="10" stroke-dasharray="0 40"/>
+<path d="M-10 340C130 340 170 100 300 100S470 340 610 340V420H-10Z" class="f1"/>
+<path d="M300 96V360" class="st sc-l" stroke-width="3" stroke-dasharray="2 10"/>
+<rect x="86" y="270" width="52" height="150" rx="14" class="f2"/>
+<rect x="156" y="230" width="52" height="190" rx="14" class="f3"/>
+<rect x="226" y="180" width="52" height="240" rx="14" class="f2"/>
+<rect x="296" y="130" width="52" height="290" rx="14" class="f4"/>
+<rect x="366" y="200" width="52" height="220" rx="14" class="f3"/>
+<rect x="436" y="250" width="52" height="170" rx="14" class="f2"/>
+</symbol>
+
+<symbol id="a-circle" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice">
+<rect width="600" height="400" class="f0"/>
+<circle cx="230" cy="200" r="130" class="f1"/><circle cx="230" cy="200" r="90" class="f2"/><circle cx="230" cy="200" r="50" class="f3"/>
+<path d="M230 200L336 125" class="st sc-l" stroke-width="7"/>
+<circle cx="336" cy="125" r="14" class="f4 sc-l" stroke-width="4"/>
+<circle cx="230" cy="200" r="10" class="fl"/>
+<path d="M230 200H600" class="st sc-l" stroke-width="3" stroke-dasharray="2 10"/>
+<path d="M360 200C395 80 445 80 480 200S565 320 600 200" class="st sc-4" stroke-width="8"/>
+</symbol>
+</defs>
+</svg>
+
+<header class="tp-header tp-wrap">
+  <div class="tp-nav">
+    <a class="tp-brand" href="index.html" aria-label="TutorPortal home">
+      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="9" class="tp-mark-bg"/><path d="M8 21v-8a6 6 0 0 1 12 0v8z" class="tp-mark-fg"/></svg>
+      TutorPortal
+    </a>
+    <nav class="tp-nl" id="siteNav" aria-label="Main">
       <a href="library.html">Library</a>
       <a href="builder.html">Builder</a>
+      <a href="#who">For tutoring businesses</a>
       <a href="pricing.html">Pricing</a>
-      <button type="button" class="nav-theme" data-theme-toggle><span class="tt-label">Switch to light mode</span></button>
+      <a class="tp-only-sm" id="menuLogin" href="login.html">Log in</a>
+      <button type="button" class="tp-nav-theme" data-theme-toggle><span class="tt-label">Switch to light mode</span></button>
     </nav>
-    <div class="hdr-right">
-      <a class="btn primary build-btn" href="builder.html">Build a paper</a>
-      <button type="button" class="btn icon-btn" id="themeBtn" data-theme-toggle></button>
-      <span id="authSlot"><a class="btn signin" href="login.html" aria-label="Sign in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span class="signin-text">Sign in</span></a></span>
-      <button type="button" class="btn icon-btn menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="siteNav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <div class="tp-navr">
+      <button type="button" class="tp-iconbtn tp-theme-desk" id="themeBtn" data-theme-toggle></button>
+      <span id="authSlot"><a class="tp-login" href="login.html">Log in</a></span>
+      <a class="tp-btn tp-btn--primary tp-btn--sm tp-navcta" id="navCta" href="login.html?signup=1">Sign up free</a>
+      <button type="button" class="tp-iconbtn tp-menubtn" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="siteNav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </div>
   </div>
 </header>
 
-<main class="wrap">
-  <section class="hero">
-    <h1>Mathematics Advanced practice papers, built in seconds</h1>
-    <p>Choose the topics, difficulty and length. TutorPortal builds a print-ready paper from real trial questions in their original wording, easiest to hardest. Free to start, for tutors and students.</p>
-    <div class="actions">
-      <a class="btn primary" id="ctaMain" href="login.html?signup=1">Create a free profile</a>
-      <a class="btn" id="ctaAlt" href="login.html">Log in</a>
+<main class="hm-main">
+
+<!-- ============ HERO ============ -->
+<section class="tp-wrap" id="top" aria-labelledby="hero-title">
+  <div class="hm-hero pal-bold">
+    <div class="hm-hero-copy">
+      <p class="tp-eyebrow">Mathematics Advanced · Year 11 and Year 12</p>
+      <h1 class="hm-h1" id="hero-title">Mathematics Advanced practice papers, built in seconds</h1>
+      <p class="hm-hero-sub" id="heroSub">Choose the topics and difficulty, and TutorPortal builds a paper from real past trial questions. Print a student copy, or add answers for a tutor copy.</p>
+      <div class="hm-actions">
+        <a class="tp-btn tp-btn--lg tp-btn--ink" id="heroPrimary" href="login.html?signup=1"><span class="lbl">Sign up free</span><svg class="tp-ic tp-ic--sm" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="tp-btn tp-btn--lg tp-btn--secondary" id="heroSecondary" href="#how">See how it works</a>
+      </div>
+      <div class="hm-aud-block">
+        <p class="hm-aud-label" id="audLabel">Show TutorPortal for</p>
+        <div class="hm-aud" role="group" aria-labelledby="audLabel">
+          <button type="button" class="hm-chip" data-aud="0" aria-pressed="true">Private tutors</button>
+          <button type="button" class="hm-chip" data-aud="1" aria-pressed="false">Students</button>
+          <button type="button" class="hm-chip" data-aud="2" aria-pressed="false">Tutoring businesses</button>
+        </div>
+      </div>
     </div>
-  </section>
-
-  <section class="intro-block" aria-labelledby="ws">
-    <h2 id="ws">Year 11 and Year 12 worksheets, or a full practice paper</h2>
-    <p>Build a topic worksheet or a full practice paper for Year 11 (Preliminary) or Year 12 (HSC) Mathematics Advanced.</p>
-  </section>
-
-  <section class="how" aria-labelledby="how">
-    <h2 id="how">How it works</h2>
-    <div class="cards">
-      <div class="card"><div class="num">1</div><h3>Choose schools, topics and difficulty</h3><p>Then set the size by number of questions, total marks or working time. Section I is multiple choice and Section II is written response.</p></div>
-      <div class="card"><div class="num">2</div><h3>Preview and print</h3><p>Parts of the same question stay together, questions run easy to hard, and diagrams come with them. Papers print on A4 with a cover page showing total marks and working time.</p></div>
-      <div class="card"><div class="num">3</div><h3>Print a student copy and a tutor copy</h3><p>Print the paper on its own for students, and switch to the answer key for a tutor copy. The key gives answers only, not worked solutions.</p></div>
-      <div class="card"><div class="num">4</div><h3>Keep your history</h3><p>With a profile, every paper is saved so you can re-print it or avoid repeating questions.</p></div>
+    <div class="hm-hero-art">
+      <!-- Two drawings of the same picture: a tall one beside the text, a wide one below it. Neither is cut off mid-panel. -->
+      <svg class="tp-art hm-art-tall" viewBox="0 0 600 720" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Flat orange shapes: nested circles, a curve and a tangent line">
+        <g class="tp-rise" style="animation-delay:0ms"><circle cx="450" cy="500" r="320" class="f1"/></g>
+        <g class="tp-rise" style="animation-delay:80ms"><circle cx="450" cy="500" r="240" class="f2"/></g>
+        <g class="tp-rise" style="animation-delay:160ms"><circle cx="450" cy="500" r="160" class="f3"/></g>
+        <g class="tp-rise" style="animation-delay:240ms"><circle cx="450" cy="500" r="80" class="f4"/></g>
+        <g class="tp-rise" style="animation-delay:320ms"><g class="tp-drift">
+          <path d="M110 200Q270 620 430 200" class="st sc-l" stroke-width="7"/>
+          <path d="M106 271L376 555" class="st sc-l" stroke-width="4"/>
+          <circle cx="206" cy="376" r="15" class="fi"/>
+        </g></g>
+        <path d="M100 650H240M100 690H240" class="st sc-2" stroke-width="10" stroke-dasharray="0 40"/>
+      </svg>
+      <svg class="tp-art hm-art-wide" viewBox="0 0 600 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <g class="tp-rise" style="animation-delay:0ms"><circle cx="440" cy="290" r="200" class="f1"/></g>
+        <g class="tp-rise" style="animation-delay:80ms"><circle cx="440" cy="290" r="150" class="f2"/></g>
+        <g class="tp-rise" style="animation-delay:160ms"><circle cx="440" cy="290" r="100" class="f3"/></g>
+        <g class="tp-rise" style="animation-delay:240ms"><circle cx="440" cy="290" r="50" class="f4"/></g>
+        <g class="tp-rise" style="animation-delay:320ms"><g class="tp-drift">
+          <path d="M150 50Q255 330 360 50" class="st sc-l" stroke-width="7"/>
+          <path d="M143 93L273 232" class="st sc-l" stroke-width="4"/>
+          <circle cx="213" cy="168" r="12" class="fi"/>
+        </g></g>
+      </svg>
     </div>
-  </section>
+  </div>
+</section>
 
-  <section class="intro-block" aria-labelledby="browse">
-    <h2 id="browse">Browse before you build</h2>
-    <p>The Library lists papers by school or year, and questions by topic. Star the questions you want to come back to, then filter to starred only.</p>
-  </section>
+<!-- ============ REASSURANCE STRIP ============ -->
+<section class="tp-wrap" aria-label="What TutorPortal offers">
+  <div class="hm-strip">
+    <div><svg class="tp-ic tp-ic--sm" aria-hidden="true"><use href="#i-check-circle"/></svg><span>Real questions from school trial papers</span></div>
+    <div><svg class="tp-ic tp-ic--sm" aria-hidden="true"><use href="#i-check-circle"/></svg><span>Original wording, never rewritten</span></div>
+    <div><svg class="tp-ic tp-ic--sm" aria-hidden="true"><use href="#i-check-circle"/></svg><span>Student copy and tutor copy with answers</span></div>
+  </div>
+</section>
 
-  <section class="faq" aria-labelledby="faqH">
-    <h2 id="faqH">Frequently asked questions</h2>
-    <dl>
-      <div class="faq-item"><dt>Can students use TutorPortal?</dt><dd>Yes. Tutors and students can both use it.</dd></div>
-      <div class="faq-item"><dt>Is TutorPortal free?</dt><dd>Yes, there is a free plan: 2 papers a week and half of the question bank. TutorPortal Pro is $5.99 a month (or $59.99 a year) and adds saved history, starred questions, cover pages, every question and no weekly limit, with a 7-day free trial.</dd></div>
-      <div class="faq-item"><dt>Does TutorPortal have Year 11 and Year 12 worksheets?</dt><dd>You can build topic worksheets or full practice papers for Year 11 (Preliminary) and Year 12 (HSC) Mathematics Advanced.</dd></div>
-      <div class="faq-item"><dt>Are answers included?</dt><dd>Yes. Every paper has an Answer key view. Print the paper on its own for a student copy, or print the answer key as a tutor copy. These are answers only, not worked solutions.</dd></div>
-      <div class="faq-item"><dt>Are the questions rewritten?</dt><dd>No. Questions appear in their original wording.</dd></div>
-      <div class="faq-item"><dt>What question types are there?</dt><dd>Section I (multiple choice) and Section II (written response).</dd></div>
-      <div class="faq-item"><dt>Can I choose the difficulty?</dt><dd>Yes. Filter by difficulty, topic and school before you build.</dd></div>
-      <div class="faq-item"><dt>Do diagrams come with the questions?</dt><dd>Yes.</dd></div>
-      <div class="faq-item"><dt>Can I report a mistake or ask for a school or year to be added?</dt><dd>Yes, use the form below.</dd></div>
-      <div class="faq-item"><dt>Is TutorPortal affiliated with NESA or any school?</dt><dd>No. It&#x27;s an independent tool.</dd></div>
-    </dl>
-  </section>
+<!-- ============ HOW IT WORKS ============ -->
+<section class="tp-wrap" id="how" aria-labelledby="how-title">
+  <div class="tp-sec-head">
+    <p class="tp-eyebrow">How it works</p>
+    <h2 class="tp-h2" id="how-title">From a topic to a printed paper in three steps</h2>
+    <p class="tp-lead">Pick what you want to practise, build the paper, then print it. Nothing to set up and no questions to retype.</p>
+  </div>
+  <div class="hm-story">
+    <div class="hm-steps" role="group" aria-label="Steps">
+      <button type="button" class="hm-step" data-step="0" aria-pressed="true"><span class="hm-step-t">Pick topics and difficulty</span><span class="hm-step-d">Filter the library by topic, difficulty and marks.</span></button>
+      <button type="button" class="hm-step" data-step="1" aria-pressed="false"><span class="hm-step-t">Build the paper</span><span class="hm-step-d">Choose how many questions you want. Totals update as you go.</span></button>
+      <button type="button" class="hm-step" data-step="2" aria-pressed="false"><span class="hm-step-t">Print or save</span><span class="hm-step-d">Print a student copy or a tutor copy, or keep the paper in your history.</span></button>
+    </div>
+    <div class="hm-stage pal-base">
+      <div class="hm-scene" data-scene="0">
+        <svg class="tp-art" aria-hidden="true"><use href="#a-plot" width="100%" height="100%"/></svg>
+        <div class="hm-float">
+          <div class="hm-minis"><span class="hm-mini hm-mini--on">Differentiation</span><span class="hm-mini">Integration</span><span class="hm-mini">Trigonometry</span></div>
+          <div class="hm-qrow"><span>Stationary points and their nature</span><span class="hm-mono">4 marks</span></div>
+          <div class="hm-qrow"><span>Rate of change in context</span><span class="hm-mono">3 marks</span></div>
+          <div class="hm-float-note">Example only. The Library has the real questions.</div>
+        </div>
+      </div>
+      <div class="hm-scene" data-scene="1" hidden>
+        <svg class="tp-art" aria-hidden="true"><use href="#a-data" width="100%" height="100%"/></svg>
+        <div class="hm-float">
+          <div class="hm-floatrow"><span class="hm-float-title">Your paper</span><span class="tp-pill tp-pill--ok">Saved</span></div>
+          <div class="hm-statrow">
+            <div class="hm-stat"><b>12</b><span>Questions</span></div>
+            <div class="hm-stat"><b>48</b><span>Marks</span></div>
+            <div class="hm-stat"><b>60</b><span>Minutes</span></div>
+          </div>
+          <div class="hm-float-note">Written questions are ordered from easy to hard.</div>
+        </div>
+      </div>
+      <div class="hm-scene" data-scene="2" hidden>
+        <svg class="tp-art" aria-hidden="true"><use href="#a-waves" width="100%" height="100%"/></svg>
+        <div class="hm-float">
+          <span class="hm-float-title">Ready to print</span>
+          <div class="hm-btnrow"><span class="hm-fakebtn hm-fakebtn--p">Print student copy</span><span class="hm-fakebtn">Print tutor copy</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
 
-  <section class="contact" id="contact" aria-labelledby="contactH">
-    <h2 id="contactH">Contact</h2>
-    <p>Spotted a mistake in a question, want a school or year added, or have an idea? Send a message and we will get back to you.</p>
-    <form id="contactForm" novalidate>
-      <label for="cEmail">Your email</label>
-      <input type="email" id="cEmail" autocomplete="email" required maxlength="254">
-      <label for="cMsg">Your message</label>
-      <textarea id="cMsg" required minlength="5" maxlength="4000"></textarea>
-      <input class="hp" type="text" id="cWebsite" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <button class="btn primary" type="submit" id="cSend">Send message</button>
-      <p class="msg" id="cStatus" role="status" aria-live="polite" style="margin-top:12px"></p>
-    </form>
-  </section>
+<!-- ============ WHO IT IS FOR ============ -->
+<section class="tp-wrap" id="who" aria-labelledby="who-title">
+  <div class="tp-sec-head">
+    <p class="tp-eyebrow">Who it is for</p>
+    <h2 class="tp-h2" id="who-title">One tool for tutors, students and tutoring businesses</h2>
+  </div>
+  <div class="hm-g3">
+    <article class="hm-card">
+      <div class="hm-card-art pal-base"><svg class="tp-art" aria-hidden="true"><use href="#a-plot" width="100%" height="100%"/></svg></div>
+      <div class="hm-card-body">
+        <h3>Private tutors</h3>
+        <p>Build a paper for tonight's lesson in a few clicks. Add answers to make a tutor copy and keep a student copy clean.</p>
+        <a href="login.html?signup=1">Start building</a>
+      </div>
+    </article>
+    <article class="hm-card">
+      <div class="hm-card-art pal-base"><svg class="tp-art" aria-hidden="true"><use href="#a-waves" width="100%" height="100%"/></svg></div>
+      <div class="hm-card-body">
+        <h3>Students</h3>
+        <p>Practise one topic at a time with real trial questions, then print a paper to work through at your own pace.</p>
+        <a href="login.html?signup=1">Start practising</a>
+      </div>
+    </article>
+    <article class="hm-card">
+      <div class="hm-card-art pal-base"><svg class="tp-art" aria-hidden="true"><use href="#a-shapes" width="100%" height="100%"/></svg></div>
+      <div class="hm-card-body">
+        <div class="hm-card-title"><h3>Tutoring businesses</h3><span class="tp-pill">In development</span></div>
+        <p>Team accounts, shared papers and one bill. Tell us what your team would need.</p>
+        <a href="#contact">Talk to us</a>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ============ FEATURES ============ -->
+<section class="tp-wrap" id="features" aria-labelledby="feat-title">
+  <div class="tp-sec-head">
+    <p class="tp-eyebrow">What you get</p>
+    <h2 class="tp-h2" id="feat-title">Year 11 and Year 12 worksheets, or a full practice paper</h2>
+    <p class="tp-lead">Build a topic worksheet or a full practice paper for Year 11 (Preliminary) or Year 12 (HSC) Mathematics Advanced.</p>
+  </div>
+  <div class="hm-g3">
+    <div class="hm-feat"><span class="tp-tile"><svg class="tp-ic" aria-hidden="true"><use href="#i-book"/></svg></span><div class="hm-feat-t"><h3>Library</h3><p>Browse every question by topic, difficulty and marks.</p></div></div>
+    <div class="hm-feat"><span class="tp-tile tp-tile--teal"><svg class="tp-ic" aria-hidden="true"><use href="#i-sliders"/></svg></span><div class="hm-feat-t"><h3>Builder</h3><p>Choose how many multiple-choice and written questions you want. Written questions run from easy to hard.</p></div></div>
+    <div class="hm-feat"><span class="tp-tile tp-tile--sun"><svg class="tp-ic" aria-hidden="true"><use href="#i-check-circle"/></svg></span><div class="hm-feat-t"><h3>Answers</h3><p>Add answers to make a tutor copy, and print a student copy without them.</p></div></div>
+    <div class="hm-feat"><span class="tp-tile tp-tile--plum"><svg class="tp-ic" aria-hidden="true"><use href="#i-file"/></svg></span><div class="hm-feat-t"><h3>Cover page</h3><p>Print an A4 paper with a cover page. Total marks and working time are worked out for you.</p></div></div>
+    <div class="hm-feat"><span class="tp-tile tp-tile--sky"><svg class="tp-ic" aria-hidden="true"><use href="#i-clock"/></svg></span><div class="hm-feat-t"><h3>History</h3><p>Reopen papers you have made, and leave out questions you have already used.</p></div></div>
+    <div class="hm-feat"><span class="tp-tile"><svg class="tp-ic" aria-hidden="true"><use href="#i-pen"/></svg></span><div class="hm-feat-t"><h3>Original wording</h3><p>Every question appears exactly as the school wrote it. Nothing is reworded.</p></div></div>
+  </div>
+</section>
+
+<!-- ============ PRICING ============ -->
+<section class="tp-wrap" id="pricing" aria-labelledby="price-title">
+  <div class="tp-sec-head">
+    <p class="tp-eyebrow">Pricing</p>
+    <h2 class="tp-h2" id="price-title">Free to start. Pro when you want more.</h2>
+  </div>
+  <div class="hm-g3">
+    <div class="tp-plan">
+      <span class="tp-pill tp-pill--quiet">Free</span>
+      <div class="tp-amount">$0 <small>AUD</small></div>
+      <ul class="tp-list">
+        <li><svg class="tp-ic tp-ic--sm" aria-hidden="true"><use href="#i-check"/></svg>Build up to 2 papers a week</li>
+        <li><svg class="tp-ic tp-ic--sm" aria-hidden="true"><use href="#i-check"/></svg>Use half of the question library</li>
+        <li><svg class="tp-ic tp-ic--sm" aria-hidden="true"><use href="#i-check"/></svg>Papers carry a TutorPortal watermark</li>
+      </ul>
+      <a class="tp-btn tp-btn--secondary" href="login.html?signup=1">Sign up free</a>
+    </div>
+    <div class="tp-plan tp-plan--pro">
+      <span class="tp-pill">Pro</span>
+      <div><div class="tp-amount">$5.99 <small>AUD per month</small></div><div class="tp-sub">or $59.99 AUD per year. 7-day trial.</div></div>
+      <ul class="tp-list">
+        <li><svg class="tp-ic tp-ic--sm" aria-hidden="true"><use href="#i-check"/></svg>Every question in the library</li>
+        <li><svg class="tp-ic tp-ic--sm" aria-hidden="true"><use href="#i-check"/></svg>No weekly limit</li>
+        <li><svg class="tp-ic tp-ic--sm" aria-hidden="true"><use href="#i-check"/></svg>Saved history and starred questions</li>
+        <li><svg class="tp-ic tp-ic--sm" aria-hidden="true"><use href="#i-check"/></svg>Leave out questions you have used</li>
+        <li><svg class="tp-ic tp-ic--sm" aria-hidden="true"><use href="#i-check"/></svg>Cover page and no watermark</li>
+      </ul>
+      <a class="tp-btn tp-btn--primary" href="pricing.html">Start your 7-day trial</a>
+    </div>
+    <div class="tp-plan tp-plan--biz">
+      <span class="tp-pill tp-pill--quiet">For tutoring businesses</span>
+      <div class="tp-amount tp-amount--sm">Team accounts</div>
+      <ul class="tp-list">
+        <li><svg class="tp-ic tp-ic--sm" aria-hidden="true"><use href="#i-check"/></svg>Shared papers for your tutors</li>
+        <li><svg class="tp-ic tp-ic--sm" aria-hidden="true"><use href="#i-check"/></svg>One bill for the whole team</li>
+        <li><svg class="tp-ic tp-ic--sm" aria-hidden="true"><use href="#i-check"/></svg>In development. Tell us what your team would need.</li>
+      </ul>
+      <a class="tp-btn tp-btn--secondary" href="#contact">Talk to us</a>
+    </div>
+  </div>
+  <p class="hm-more">Want every feature side by side? See the <a href="pricing.html">full pricing page</a>.</p>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section class="tp-wrap" id="faq" aria-labelledby="faq-title">
+  <div class="tp-narrow">
+    <h2 class="tp-h2" id="faq-title">Frequently asked questions</h2>
+    <details class="tp-faq" open><summary>Can students use TutorPortal?</summary><p>Yes. Tutors and students can both use it.</p></details>
+    <details class="tp-faq"><summary>Is TutorPortal free?</summary><p>Yes, there is a free plan: 2 papers a week and half of the question bank. TutorPortal Pro is $5.99 a month (or $59.99 a year) and adds saved history, starred questions, cover pages, every question and no weekly limit, with a 7-day free trial.</p></details>
+    <details class="tp-faq"><summary>Does TutorPortal have Year 11 and Year 12 worksheets?</summary><p>You can build topic worksheets or full practice papers for Year 11 (Preliminary) and Year 12 (HSC) Mathematics Advanced.</p></details>
+    <details class="tp-faq"><summary>Are answers included?</summary><p>Yes. Every paper has an Answer key view. Print the paper on its own for a student copy, or print the answer key as a tutor copy. These are answers only, not worked solutions.</p></details>
+    <details class="tp-faq"><summary>Are the questions rewritten?</summary><p>No. Questions appear in their original wording.</p></details>
+    <details class="tp-faq"><summary>What question types are there?</summary><p>Section I (multiple choice) and Section II (written response).</p></details>
+    <details class="tp-faq"><summary>Can I choose the difficulty?</summary><p>Yes. Filter by difficulty, topic and school before you build.</p></details>
+    <details class="tp-faq"><summary>Do diagrams come with the questions?</summary><p>Yes.</p></details>
+    <details class="tp-faq"><summary>Can I report a mistake or ask for a school or year to be added?</summary><p>Yes, use the form below.</p></details>
+    <details class="tp-faq"><summary>Is TutorPortal affiliated with NESA or any school?</summary><p>No. It&#x27;s an independent tool.</p></details>
+  </div>
+</section>
+
+<!-- ============ CONTACT ============ -->
+<section class="tp-wrap" id="contact" aria-labelledby="contactH">
+  <div class="tp-narrow">
+    <div class="hm-contact-card">
+      <h2 class="tp-h2" id="contactH" style="margin-bottom:12px">Contact</h2>
+      <p class="tp-lead">Spotted a mistake in a question, want a school or year added, or have an idea? Send a message and we will get back to you.</p>
+      <form id="contactForm" novalidate>
+        <div class="tp-field"><label for="cEmail">Your email</label><input type="email" id="cEmail" autocomplete="email" required maxlength="254"></div>
+        <div class="tp-field"><label for="cMsg">Your message</label><textarea id="cMsg" required minlength="5" maxlength="4000"></textarea></div>
+        <input class="tp-trap" type="text" id="cWebsite" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button class="tp-btn tp-btn--primary" type="submit" id="cSend">Send message</button>
+        <p class="tp-msg" id="cStatus" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CLOSING PANEL ============ -->
+<section class="tp-wrap" aria-labelledby="close-title">
+  <div class="hm-close pal-ink">
+    <div class="hm-close-copy">
+      <h2 class="tp-h2" id="close-title">Make your next paper in seconds</h2>
+      <p>Sign up free, choose your topics, and print.</p>
+      <div class="hm-actions" style="margin-top:8px">
+        <a class="tp-btn tp-btn--lg tp-btn--primary" id="closePrimary" href="login.html?signup=1">Sign up free</a>
+        <a class="tp-btn tp-btn--lg tp-btn--light" href="pricing.html">See pricing</a>
+      </div>
+    </div>
+    <div class="hm-close-art">
+      <svg class="tp-art" role="img" aria-label="Flat shapes: a unit circle with a sine wave leaving it"><use href="#a-circle" width="100%" height="100%"/></svg>
+    </div>
+  </div>
+</section>
+
 </main>
 
-<footer class="site-footer"><div class="wrap"><p class="foot-src">All questions are sourced from NSW school papers found at <a href="https://thsconline.com.au/" rel="noopener" target="_blank">https://thsconline.com.au/</a></p>TutorPortal is an independent tool for tutors and students. Not affiliated with NESA or any school. <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></div></footer>
+
+<footer class="tp-footer tp-wrap">
+  <div class="tp-footer-row">
+    <a class="tp-brand" href="index.html" aria-label="TutorPortal home">
+      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="9" class="tp-mark-bg"/><path d="M8 21v-8a6 6 0 0 1 12 0v8z" class="tp-mark-fg"/></svg>
+      TutorPortal
+    </a>
+    <nav class="tp-footer-nav" aria-label="Footer">
+      <a href="library.html">Library</a>
+      <a href="builder.html">Builder</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
+      <a href="login.html">Log in</a>
+    </nav>
+    <small>© 2026 TutorPortal</small>
+  </div>
+  <p class="tp-footer-fine">All questions are sourced from NSW school papers found at <a href="https://thsconline.com.au/" rel="noopener" target="_blank">https://thsconline.com.au/</a></p>
+  <p class="tp-footer-fine">TutorPortal is an independent tool for tutors and students. Not affiliated with NESA or any school.</p>
+</footer>
+
+
 <script src="js/config.js"></script>
 <script src="js/auth.js"></script>
 <script src="js/contact.js"></script>
-<script>document.addEventListener("DOMContentLoaded",()=>{if(window.TP)TP.metaLine().then(t=>{var m=document.getElementById("mastStats");if(t&&m)m.textContent=t});if(window.TP)TP.session().then(s=>{if(s){const m=document.getElementById("ctaMain");m.textContent="Build a paper";m.href="builder.html";document.getElementById("ctaAlt").hidden=true}}).catch(()=>{})})</script>
+<script src="js/site.js"></script>
+<script src="js/home.js"></script>
+
 </body>
 </html>

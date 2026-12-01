@@ -4,7 +4,11 @@
   const root = document.documentElement;
 
   // ---- theme (set before first paint) ----
-  const getTheme = () => { try { return localStorage.getItem('tp.theme') === 'light' ? 'light' : 'dark'; } catch { return 'dark'; } };
+  const getTheme = () => {
+    // A saved choice wins. With none, follow the visitor's device: dark if the device is set to dark, otherwise light.
+    try { const saved = localStorage.getItem('tp.theme'); if (saved === 'light' || saved === 'dark') return saved; } catch {}
+    try { return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } catch { return 'dark'; }
+  };
   root.dataset.theme = getTheme();
 
   const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';

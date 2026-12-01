@@ -1,0 +1,119 @@
+/* TutorPortal home page only. Load after css/tokens.css and css/components.css.
+   The header, footer, buttons, headings, pills, plans, FAQ and form fields live in components.css.
+   Everything here starts with hm- and is used by index.html alone: the hero, the story, the cards, the contact panel and the closing panel.
+   Colours come from tokens only: flat tones, one solid fill per shape. */
+
+.hm-main { display: flex; flex-direction: column; gap: 112px; padding: 20px 0 112px; }
+.hm-main > section { min-width: 0; }
+.hm-art-wide { display: none; }
+
+/* ---------- hero (the one bold orange panel) ---------- */
+.hm-hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); border-radius: var(--r-2xl); overflow: hidden; min-height: 640px; }
+.hm-hero-copy { padding: 64px 56px; display: flex; flex-direction: column; gap: 24px; justify-content: center; min-width: 0; }
+.hm-hero .tp-eyebrow { color: var(--pb-ink); }
+.hm-h1 { margin: 0; font: 500 clamp(2.375rem, 5.4vw, 4.5rem)/1.03 var(--f-serif); letter-spacing: -.028em; text-wrap: balance; }
+.hm-hero-sub { margin: 0; font-size: 1.1875rem; line-height: 1.55; max-width: 540px; }
+.hm-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.hm-aud-block { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+.hm-aud-label { margin: 0; font: 600 .8125rem/1.2 var(--f-sans); }
+.hm-aud { display: flex; flex-wrap: wrap; gap: 8px; }
+.hm-chip { min-height: 44px; padding: 0 18px; border-radius: var(--r-pill); cursor: pointer; font: 600 .9375rem/1 var(--f-sans); background: var(--surface); color: var(--ink); border: 2px solid var(--surface);
+  transition: transform var(--t-1) var(--ease-out), background-color var(--t-2) var(--ease-out), color var(--t-2) var(--ease-out), border-color var(--t-2) var(--ease-out); }
+.hm-chip:active { transform: scale(.97); }
+.hm-chip[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
+.hm-hero-art { position: relative; min-height: 320px; }
+
+/* ---------- reassurance strip ---------- */
+.hm-strip { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px 32px; background: var(--sunken); border-radius: var(--r-lg); padding: 20px 28px; }
+.hm-strip > div { display: flex; align-items: center; gap: 10px; font-weight: 500; }
+.hm-strip svg { color: var(--brand-strong); }
+
+/* ---------- how it works ---------- */
+.hm-story { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 20px; }
+.hm-steps { display: flex; flex-direction: column; gap: 10px; }
+.hm-step { display: block; width: 100%; text-align: left; border-radius: var(--r-lg); padding: 18px 22px; cursor: pointer; color: var(--ink); background: transparent; border: 2px solid var(--line); font: inherit;
+  transition: background-color var(--t-2) var(--ease-out), border-color var(--t-2) var(--ease-out); }
+.hm-step:hover { border-color: var(--line-strong); }
+.hm-step[aria-pressed="true"] { background: var(--surface); border-color: var(--ink); }
+.hm-step-t { display: block; font: 600 1.125rem/1.3 var(--f-sans); letter-spacing: -.01em; }
+.hm-step-d { display: block; margin-top: 4px; font-size: .9375rem; line-height: 1.5; color: var(--ink-2); font-weight: 400; }
+.hm-stage { position: relative; min-height: 540px; border-radius: var(--r-xl); overflow: hidden; }
+.hm-scene { position: absolute; inset: 0; animation: tpFade var(--t-4) var(--ease-out) both; }
+.hm-float { position: absolute; left: 20px; right: 20px; bottom: 20px; background: var(--surface); color: var(--ink); border-radius: var(--r-lg); padding: 20px; box-shadow: var(--shadow-3); display: flex; flex-direction: column; gap: 12px; }
+.hm-float-title { font: 600 1rem/1.3 var(--f-sans); }
+.hm-float-note { font-size: .8125rem; color: var(--ink-3); }
+.hm-minis { display: flex; flex-wrap: wrap; gap: 8px; }
+.hm-mini { border-radius: var(--r-pill); padding: 6px 14px; border: 1.5px solid var(--line-strong); font: 500 .875rem/1.2 var(--f-sans); }
+.hm-mini--on { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
+.hm-qrow { display: flex; justify-content: space-between; gap: 12px; border: 1px solid var(--line); border-radius: var(--r-md); padding: 12px 14px; }
+.hm-qrow span:first-child { font-weight: 500; }
+.hm-mono { font: 500 .8125rem/1.6 var(--f-mono); color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hm-statrow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.hm-stat { background: var(--sunken); border-radius: var(--r-md); padding: 10px 12px; }
+.hm-stat b { display: block; font: 500 1.625rem/1.1 var(--f-serif); }
+.hm-stat span { font-size: .75rem; color: var(--ink-3); }
+.hm-floatrow { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.hm-btnrow { display: flex; flex-wrap: wrap; gap: 10px; }
+.hm-fakebtn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 14px; border: 2px solid var(--ink); font: 600 .9375rem/1 var(--f-sans); }
+.hm-fakebtn--p { background: var(--brand-fill); border-color: var(--brand-fill); color: var(--on-brand); }
+
+/* ---------- cards ---------- */
+.hm-g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.hm-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-xl); overflow: hidden; display: flex; flex-direction: column; transition: transform var(--t-3) var(--ease-out), box-shadow var(--t-3) var(--ease-out); }
+.hm-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-2); }
+.hm-card-art { position: relative; margin: 8px 8px 0; aspect-ratio: 3 / 2; max-width: 100%; border-radius: 28px; overflow: hidden; }
+.hm-card-body { padding: 20px 24px 26px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.hm-card-body h3 { margin: 0; font: 600 1.375rem/1.3 var(--f-sans); letter-spacing: -.015em; }
+.hm-card-body p { margin: 0; color: var(--ink-2); line-height: 1.55; }
+.hm-card-body a { font-weight: 600; margin-top: 6px; display: inline-flex; align-items: center; min-height: 44px; }
+.hm-card-title { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.hm-feat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 24px; display: flex; flex-direction: column; gap: 12px; transition: transform var(--t-3) var(--ease-out), box-shadow var(--t-3) var(--ease-out); }
+.hm-feat:hover { transform: translateY(-4px); box-shadow: var(--shadow-2); }
+.hm-feat h3 { margin: 0; font: 600 1.25rem/1.3 var(--f-sans); letter-spacing: -.012em; }
+.hm-feat p { margin: 0; color: var(--ink-2); line-height: 1.55; }
+.hm-feat-t { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.hm-more { margin: 24px 0 0; color: var(--ink-2); }
+
+/* ---------- contact ---------- */
+.hm-contact-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 28px; }
+.hm-contact-card p.tp-lead { margin-bottom: 20px; }
+
+/* ---------- closing panel (ink) ---------- */
+.hm-close { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); border-radius: var(--r-2xl); overflow: hidden; min-height: 420px; }
+.hm-close-copy { padding: 64px 56px; display: flex; flex-direction: column; gap: 20px; justify-content: center; min-width: 0; }
+.hm-close .tp-h2 { font-size: clamp(2.125rem, 4.4vw, 3.5rem); line-height: 1.05; letter-spacing: -.025em; }
+.hm-close p { margin: 0; font-size: 1.125rem; line-height: 1.55; max-width: 480px; }
+.hm-close-art { position: relative; min-height: 280px; }
+
+/* ---------- tablet ---------- */
+@media (max-width: 980px) {
+  .hm-hero, .hm-story, .hm-close { grid-template-columns: minmax(0, 1fr); }
+  .hm-hero-art { order: 2; min-height: 300px; }
+  .hm-art-tall { display: none; }
+  .hm-art-wide { display: block; }
+  .hm-hero-copy, .hm-close-copy { padding: 40px 28px; }
+  .hm-hero { min-height: 0; }
+  .hm-g3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hm-stage { min-height: 460px; }
+}
+
+/* ---------- phone ---------- */
+@media (max-width: 640px) {
+  .hm-main { gap: 64px; padding-bottom: 64px; }
+  .hm-hero, .hm-close { border-radius: 28px; }
+  .hm-hero-copy, .hm-close-copy { padding: 32px 24px 28px; gap: 20px; }
+  .hm-hero-sub { font-size: 1.0625rem; }
+  .hm-hero-art { min-height: 260px; }
+  .hm-actions .tp-btn { width: 100%; }
+  .hm-g3 { grid-template-columns: minmax(0, 1fr); }
+  .hm-strip { flex-direction: column; align-items: flex-start; padding: 20px; }
+  .hm-stage { min-height: 400px; }
+  .hm-card { border-radius: 28px; }
+  .hm-card-art { aspect-ratio: auto; height: 150px; }
+  .hm-card-body { padding: 18px 20px 14px; }
+  .hm-feat { flex-direction: row; align-items: flex-start; gap: 16px; padding: 18px; border-radius: 20px; }
+  .hm-feat-t { gap: 4px; }
+  .hm-contact-card { padding: 20px; }
+  .hm-close-art { min-height: 200px; }
+  .hm-close .hm-actions .tp-btn { width: 100%; }
+}

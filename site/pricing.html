@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0e1015">
+<meta name="theme-color" content="#FCFAF6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0C1826" media="(prefers-color-scheme: dark)">
 <title>TutorPortal Pro: pricing | TutorPortal</title>
 <meta name="description" content="TutorPortal is free to start. Pro is $5.99 a month and adds saved history, starred questions, cover pages, every question and no weekly limit.">
 <link rel="canonical" href="https://tutorportalapp.github.io/TutorPortal/pricing.html">
@@ -15,122 +16,249 @@
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="TutorPortal Pro: pricing | TutorPortal">
 <meta name="twitter:description" content="TutorPortal is free to start. Pro is $5.99 a month and adds saved history, starred questions, cover pages, every question and no weekly limit.">
-<link rel="stylesheet" href="css/style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/components.css">
 <script src="js/ui.js"></script>
+<script>
+// First visit with no saved choice: follow the device (light unless the device is set to dark). The switch in the header still saves a choice for every page.
+try { if (!localStorage.getItem('tp.theme')) document.documentElement.dataset.theme = (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; } catch (e) { document.documentElement.dataset.theme = 'light'; }
+</script>
 </head>
-<body>
-<header class="site-header">
-  <div class="wrap hdr">
-    <a class="brand" href="index.html">TutorPortal</a>
-    <nav class="nav" id="siteNav" aria-label="Main">
+<body class="tp-body">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<defs>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.7 2.7L16 9.5"/></symbol>
+<symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l4-1 11-11a2.1 2.1 0 0 0-3-3L5 16z"/><path d="M14 7l3 3"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+
+<symbol id="a-plot" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice">
+<rect width="600" height="400" class="f0"/>
+<circle cx="506" cy="336" r="78" class="f2"/>
+<path d="M60 0V400M120 0V400M180 0V400M240 0V400M300 0V400M360 0V400M420 0V400M480 0V400M540 0V400M0 80H600M0 160H600M0 240H600M0 320H600" class="st sc-1" stroke-width="2"/>
+<path d="M0 240H600M300 0V400" class="st sc-3" stroke-width="3"/>
+<path d="M120 40Q300 400 480 40" class="st sc-4" stroke-width="8"/>
+<path d="M110 75L330 295" class="st sc-l" stroke-width="4"/>
+<circle cx="210" cy="175" r="14" class="f3 sc-l" stroke-width="4"/>
+</symbol>
+
+<symbol id="a-waves" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice">
+<rect width="600" height="400" class="f0"/>
+<circle cx="468" cy="118" r="88" class="f2"/>
+<path d="M0 250C90 170 190 170 280 250S470 330 600 240V400H0Z" class="f1"/>
+<path d="M0 290C90 210 190 210 280 290S470 370 600 280V400H0Z" class="f3"/>
+<path d="M0 335C90 265 190 265 280 335S470 405 600 330V400H0Z" class="f4"/>
+<path d="M0 250C90 170 190 170 280 250S470 330 600 240" class="st sc-l" stroke-width="4"/>
+<circle cx="140" cy="190" r="13" class="fl"/><circle cx="140" cy="190" r="6" class="f4"/>
+</symbol>
+
+<symbol id="a-shapes" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice">
+<rect width="600" height="400" class="f0"/>
+<circle cx="450" cy="150" r="108" class="f1"/>
+<path d="M80 340V90L380 340Z" class="f3"/>
+<rect x="440" y="262" width="76" height="76" rx="16" transform="rotate(18 478 300)" class="f4"/>
+<path d="M80 300H120V340" class="st sc-l" stroke-width="4"/>
+<path d="M310 340A70 70 0 0 1 326 295" class="st sc-l" stroke-width="4"/>
+<circle cx="380" cy="340" r="10" class="fl"/><circle cx="80" cy="90" r="10" class="fl"/>
+</symbol>
+
+<symbol id="a-data" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice">
+<rect width="600" height="400" class="f0"/>
+<path d="M40 56H560M40 96H560M40 136H560" class="st sc-1" stroke-width="10" stroke-dasharray="0 40"/>
+<path d="M-10 340C130 340 170 100 300 100S470 340 610 340V420H-10Z" class="f1"/>
+<path d="M300 96V360" class="st sc-l" stroke-width="3" stroke-dasharray="2 10"/>
+<rect x="86" y="270" width="52" height="150" rx="14" class="f2"/>
+<rect x="156" y="230" width="52" height="190" rx="14" class="f3"/>
+<rect x="226" y="180" width="52" height="240" rx="14" class="f2"/>
+<rect x="296" y="130" width="52" height="290" rx="14" class="f4"/>
+<rect x="366" y="200" width="52" height="220" rx="14" class="f3"/>
+<rect x="436" y="250" width="52" height="170" rx="14" class="f2"/>
+</symbol>
+
+<symbol id="a-circle" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice">
+<rect width="600" height="400" class="f0"/>
+<circle cx="230" cy="200" r="130" class="f1"/><circle cx="230" cy="200" r="90" class="f2"/><circle cx="230" cy="200" r="50" class="f3"/>
+<path d="M230 200L336 125" class="st sc-l" stroke-width="7"/>
+<circle cx="336" cy="125" r="14" class="f4 sc-l" stroke-width="4"/>
+<circle cx="230" cy="200" r="10" class="fl"/>
+<path d="M230 200H600" class="st sc-l" stroke-width="3" stroke-dasharray="2 10"/>
+<path d="M360 200C395 80 445 80 480 200S565 320 600 200" class="st sc-4" stroke-width="8"/>
+</symbol>
+</defs>
+</svg>
+
+<header class="tp-header tp-wrap">
+  <div class="tp-nav">
+    <a class="tp-brand" href="index.html" aria-label="TutorPortal home">
+      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="9" class="tp-mark-bg"/><path d="M8 21v-8a6 6 0 0 1 12 0v8z" class="tp-mark-fg"/></svg>
+      TutorPortal
+    </a>
+    <nav class="tp-nl" id="siteNav" aria-label="Main">
       <a href="library.html">Library</a>
       <a href="builder.html">Builder</a>
-      <a href="pricing.html" class="active" aria-current="page">Pricing</a>
-      <button type="button" class="nav-theme" data-theme-toggle><span class="tt-label">Switch to light mode</span></button>
+      <a href="index.html#who">For tutoring businesses</a>
+      <a href="pricing.html" aria-current="page">Pricing</a>
+      <a class="tp-only-sm" id="menuLogin" href="login.html">Log in</a>
+      <button type="button" class="tp-nav-theme" data-theme-toggle><span class="tt-label">Switch to light mode</span></button>
     </nav>
-    <div class="hdr-right">
-      <a class="btn primary build-btn" href="builder.html">Build a paper</a>
-      <button type="button" class="btn icon-btn" id="themeBtn" data-theme-toggle></button>
-      <span id="authSlot"><a class="btn signin" href="login.html" aria-label="Sign in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span class="signin-text">Sign in</span></a></span>
-      <button type="button" class="btn icon-btn menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="siteNav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <div class="tp-navr">
+      <button type="button" class="tp-iconbtn tp-theme-desk" id="themeBtn" data-theme-toggle></button>
+      <span id="authSlot"><a class="tp-login" href="login.html">Log in</a></span>
+      <a class="tp-btn tp-btn--primary tp-btn--sm tp-navcta" id="navCta" href="login.html?signup=1">Sign up free</a>
+      <button type="button" class="tp-iconbtn tp-menubtn" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="siteNav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </div>
   </div>
 </header>
 
-<main class="wrap pricing">
-  <p class="eyebrow">Plans</p>
-  <h1 class="h-title">TutorPortal Pro</h1>
-  <p class="page-sub">Start free. Upgrade when you want every question, saved papers and clean, cover-paged printouts. Try Pro free for 7 days.</p>
+<main class="tp-page tp-wrap">
+  <section class="tp-banner pal-bold" aria-labelledby="pr-title">
+    <div class="tp-banner-copy">
+      <p class="tp-eyebrow">Plans</p>
+      <h1 class="tp-h1" id="pr-title">TutorPortal Pro</h1>
+      <p class="tp-lead">Start free. Upgrade when you want every question, saved papers and clean, cover-paged printouts. Try Pro free for 7 days.</p>
+      <div class="tp-seg" id="bill" role="group" aria-label="Billing period">
+        <button type="button" data-i="month" class="on" aria-pressed="true">Monthly</button>
+        <button type="button" data-i="year" aria-pressed="false">Yearly <small>save 17%</small></button>
+      </div>
+    </div>
+    <div class="tp-banner-art">
+      <svg class="tp-art" aria-hidden="true" focusable="false"><use href="#a-shapes" width="100%" height="100%"/></svg>
+    </div>
+  </section>
 
-  <div class="notice" id="notice" role="status" aria-live="polite" hidden></div>
+  <div class="tp-notice" id="notice" role="status" aria-live="polite" hidden></div>
 
-  <div class="seg bill-seg" id="bill" role="group" aria-label="Billing period">
-    <button data-i="month" class="on" aria-pressed="true">Monthly</button>
-    <button data-i="year" aria-pressed="false">Yearly <small>save 17%</small></button>
+  <div class="tp-measure tp-stack">
+    <div class="tp-plans">
+      <section class="tp-plan" aria-labelledby="pl-free">
+        <h2 class="tp-plan-h" id="pl-free">Free</h2>
+        <div>
+          <p class="tp-amount"><b>$0</b></p>
+          <p class="tp-sub">For trying it out.</p>
+        </div>
+        <ul class="tp-list">
+          <li><svg class="tp-ic tp-ic--sm" aria-hidden="true"><use href="#i-check"/></svg>2 papers a week (resets Monday)</li>
+          <li><svg class="tp-ic tp-ic--sm" aria-hidden="true"><use href="#i-check"/></svg>Half of the question bank</li>
+          <li><svg class="tp-ic tp-ic--sm" aria-hidden="true"><use href="#i-check"/></svg>Library, filters and answer key</li>
+          <li><svg class="tp-ic tp-ic--sm" aria-hidden="true"><use href="#i-check"/></svg>Print or save as PDF</li>
+        </ul>
+        <ul class="tp-list tp-list--no">
+          <li><svg class="tp-ic tp-ic--sm" aria-hidden="true"><use href="#i-x"/></svg>Papers carry a TutorPortal watermark</li>
+          <li><svg class="tp-ic tp-ic--sm" aria-hidden="true"><use href="#i-x"/></svg>No cover page</li>
+          <li><svg class="tp-ic tp-ic--sm" aria-hidden="true"><use href="#i-x"/></svg>No saved history</li>
+          <li><svg class="tp-ic tp-ic--sm" aria-hidden="true"><use href="#i-x"/></svg>No starring questions</li>
+        </ul>
+        <a class="tp-btn tp-btn--secondary" id="freeCta" href="login.html?signup=1&amp;next=builder.html">Create a free profile</a>
+      </section>
+
+      <section class="tp-plan tp-plan--pro" aria-labelledby="pl-pro">
+        <h2 class="tp-plan-h" id="pl-pro">Pro <span class="tp-pill">Most popular</span></h2>
+        <div>
+          <p class="tp-amount"><b id="priceMain">$5.99</b> <small id="priceUnit">per month</small></p>
+          <p class="tp-sub" id="priceNote">AUD. 7-day free trial, then billed monthly. Cancel any time.</p>
+        </div>
+        <ul class="tp-list">
+          <li><svg class="tp-ic tp-ic--sm" aria-hidden="true"><use href="#i-check"/></svg>No weekly limit</li>
+          <li><svg class="tp-ic tp-ic--sm" aria-hidden="true"><use href="#i-check"/></svg>Every question, not just half</li>
+          <li><svg class="tp-ic tp-ic--sm" aria-hidden="true"><use href="#i-check"/></svg>No watermark</li>
+          <li><svg class="tp-ic tp-ic--sm" aria-hidden="true"><use href="#i-check"/></svg>Cover page you can customise</li>
+          <li><svg class="tp-ic tp-ic--sm" aria-hidden="true"><use href="#i-check"/></svg>Saved history of every paper</li>
+          <li><svg class="tp-ic tp-ic--sm" aria-hidden="true"><use href="#i-check"/></svg>Star questions and build papers from them</li>
+          <li><svg class="tp-ic tp-ic--sm" aria-hidden="true"><use href="#i-check"/></svg>Exclude questions you have already used</li>
+        </ul>
+        <button type="button" class="tp-btn tp-btn--primary" id="proCta">Start 7-day free trial</button>
+        <p class="tp-msg tp-msg--err" id="proMsg" role="alert"></p>
+      </section>
+    </div>
+
+    <div class="tp-plan tp-plan--biz tp-plan--wide">
+      <div class="tp-plan-text">
+        <span class="tp-pill tp-pill--quiet">In development</span>
+        <h2 class="tp-plan-h">For tutoring businesses</h2>
+        <p class="tp-sub">Team accounts, shared papers and one bill. Tell us what your team would need.</p>
+      </div>
+      <a class="tp-btn tp-btn--secondary" href="index.html#contact">Talk to us</a>
+    </div>
   </div>
 
-  <div class="plans">
-    <section class="plan">
-      <h2>Free</h2>
-      <p class="price"><b>$0</b></p>
-      <p class="hint">For trying it out.</p>
-      <ul class="ticks">
-        <li>2 papers a week (resets Monday)</li>
-        <li>Half of the question bank</li>
-        <li>Library, filters and answer key</li>
-        <li>Print or save as PDF</li>
-      </ul>
-      <ul class="ticks no">
-        <li>Papers carry a TutorPortal watermark</li>
-        <li>No cover page</li>
-        <li>No saved history</li>
-        <li>No starring questions</li>
-      </ul>
-      <p><a class="btn" id="freeCta" href="login.html?signup=1&amp;next=builder.html">Create a free profile</a></p>
-    </section>
-    <section class="plan pro">
-      <h2>Pro <span class="pro-tag">Most popular</span></h2>
-      <p class="price"><b id="priceMain">$5.99</b> <span id="priceUnit">per month</span></p>
-      <p class="hint" id="priceNote">AUD. 7-day free trial, then billed monthly. Cancel any time.</p>
-      <ul class="ticks">
-        <li>No weekly limit</li>
-        <li>Every question, not just half</li>
-        <li>No watermark</li>
-        <li>Cover page you can customise</li>
-        <li>Saved history of every paper</li>
-        <li>Star questions and build papers from them</li>
-        <li>Exclude questions you have already used</li>
-      </ul>
-      <p><button class="btn primary" id="proCta">Start 7-day free trial</button></p>
-      <p class="msg" id="proMsg" role="alert"></p>
-    </section>
-  </div>
+  <section class="tp-measure tp-stack" aria-labelledby="cmp-title">
+    <h2 class="tp-h2 tp-h2--sm" id="cmp-title">Compare plans</h2>
+    <div class="tp-table-wrap"><table class="tp-table">
+      <thead><tr><th scope="col">Feature</th><th scope="col">Free</th><th scope="col" class="is-pro">Pro</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Papers you can build</th><td>2 a week</td><td class="is-pro">Unlimited</td></tr>
+        <tr><th scope="row">Questions available</th><td>Half</td><td class="is-pro">All</td></tr>
+        <tr><th scope="row">Watermark on papers</th><td>Yes</td><td class="is-pro">No</td></tr>
+        <tr><th scope="row">Cover page</th><td>No</td><td class="is-pro">Yes, customisable</td></tr>
+        <tr><th scope="row">Saved history</th><td>No</td><td class="is-pro">Yes</td></tr>
+        <tr><th scope="row">Star questions</th><td>No</td><td class="is-pro">Yes</td></tr>
+        <tr><th scope="row">Build from starred questions</th><td>No</td><td class="is-pro">Yes</td></tr>
+        <tr><th scope="row">Exclude used questions</th><td>No</td><td class="is-pro">Yes</td></tr>
+        <tr><th scope="row">Answer key, filters, PDF printing</th><td>Yes</td><td class="is-pro">Yes</td></tr>
+      </tbody>
+    </table></div>
+  </section>
 
-  <h2 class="sub-h">Compare plans</h2>
-  <div class="table-wrap"><table class="cmp">
-    <thead><tr><th scope="col">Feature</th><th scope="col">Free</th><th scope="col">Pro</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">Papers you can build</th><td>2 a week</td><td>Unlimited</td></tr>
-      <tr><th scope="row">Questions available</th><td>Half</td><td>All</td></tr>
-      <tr><th scope="row">Watermark on papers</th><td>Yes</td><td>No</td></tr>
-      <tr><th scope="row">Cover page</th><td>No</td><td>Yes, customisable</td></tr>
-      <tr><th scope="row">Saved history</th><td>No</td><td>Yes</td></tr>
-      <tr><th scope="row">Star questions</th><td>No</td><td>Yes</td></tr>
-      <tr><th scope="row">Build from starred questions</th><td>No</td><td>Yes</td></tr>
-      <tr><th scope="row">Exclude used questions</th><td>No</td><td>Yes</td></tr>
-      <tr><th scope="row">Answer key, filters, PDF printing</th><td>Yes</td><td>Yes</td></tr>
-    </tbody>
-  </table></div>
-
-  <h2 class="sub-h">Questions</h2>
-  <dl class="faq">
-    <div class="faq-item"><dt>How does the free trial work?</dt><dd>You get 7 days of Pro with no charge. You enter a card to start, and your first payment is taken when the trial ends. Cancel before then and you pay nothing. The trial is for first-time subscribers.</dd></div>
-    <div class="faq-item"><dt>How much does it cost?</dt><dd>$5.99 AUD a month, or $59.99 AUD a year, which is about two months free.</dd></div>
-    <div class="faq-item"><dt>Can I cancel any time?</dt><dd>Yes. Use Manage subscription on this page to stop renewal or update your card. Pro stays active until the end of the period you have paid for. Cancelling a monthly plan has no fee. Ending a yearly plan early carries a fee of 50% of the full unused months, as set out in the <a href="terms.html">subscription terms</a>.</dd></div>
-    <div class="faq-item"><dt>Do you give refunds?</dt><dd>No. Payments are not refundable, except for the early termination of a yearly plan (where the unused amount is refunded after the fee) and where Australian Consumer Law gives you a remedy. If you cancel during the free trial you are not charged. See the <a href="terms.html">subscription terms</a>.</dd></div>
-    <div class="faq-item"><dt>What happens to my saved papers and starred questions if I cancel?</dt><dd>They are kept, but locked. They come back as soon as you resubscribe.</dd></div>
-    <div class="faq-item"><dt>Who handles payments?</dt><dd>Stripe. TutorPortal never sees or stores your card details.</dd></div>
-    <div class="faq-item"><dt>I was charged and something is wrong.</dt><dd>Use the contact form on the <a href="index.html#contact">home page</a> and we will sort it out.</dd></div>
-  </dl>
+  <section class="tp-measure tp-stack tp-stack--sm" aria-labelledby="faq-title">
+    <h2 class="tp-h2 tp-h2--sm" id="faq-title">Questions</h2>
+    <details class="tp-faq"><summary>How does the free trial work?</summary><p>You get 7 days of Pro with no charge. You enter a card to start, and your first payment is taken when the trial ends. Cancel before then and you pay nothing. The trial is for first-time subscribers.</p></details>
+    <details class="tp-faq"><summary>How much does it cost?</summary><p>$5.99 AUD a month, or $59.99 AUD a year, which is about two months free.</p></details>
+    <details class="tp-faq"><summary>Can I cancel any time?</summary><p>Yes. Use Manage subscription on this page to stop renewal or update your card. Pro stays active until the end of the period you have paid for. Cancelling a monthly plan has no fee. Ending a yearly plan early carries a fee of 50% of the full unused months, as set out in the <a href="terms.html">subscription terms</a>.</p></details>
+    <details class="tp-faq"><summary>Do you give refunds?</summary><p>No. Payments are not refundable, except for the early termination of a yearly plan (where the unused amount is refunded after the fee) and where Australian Consumer Law gives you a remedy. If you cancel during the free trial you are not charged. See the <a href="terms.html">subscription terms</a>.</p></details>
+    <details class="tp-faq"><summary>What happens to my saved papers and starred questions if I cancel?</summary><p>They are kept, but locked. They come back as soon as you resubscribe.</p></details>
+    <details class="tp-faq"><summary>Who handles payments?</summary><p>Stripe. TutorPortal never sees or stores your card details.</p></details>
+    <details class="tp-faq"><summary>I was charged and something is wrong.</summary><p>Use the contact form on the <a href="index.html#contact">home page</a> and we will sort it out.</p></details>
+  </section>
 </main>
 
-<footer class="site-footer"><div class="wrap"><p class="foot-src">All questions are sourced from NSW school papers found at <a href="https://thsconline.com.au/" rel="noopener" target="_blank">https://thsconline.com.au/</a></p>TutorPortal is an independent tool for tutors and students. Not affiliated with NESA or any school. <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></div></footer>
+
+<footer class="tp-footer tp-wrap">
+  <div class="tp-footer-row">
+    <a class="tp-brand" href="index.html" aria-label="TutorPortal home">
+      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="9" class="tp-mark-bg"/><path d="M8 21v-8a6 6 0 0 1 12 0v8z" class="tp-mark-fg"/></svg>
+      TutorPortal
+    </a>
+    <nav class="tp-footer-nav" aria-label="Footer">
+      <a href="library.html">Library</a>
+      <a href="builder.html">Builder</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
+      <a href="login.html">Log in</a>
+    </nav>
+    <small>© 2026 TutorPortal</small>
+  </div>
+  <p class="tp-footer-fine">All questions are sourced from NSW school papers found at <a href="https://thsconline.com.au/" rel="noopener" target="_blank">https://thsconline.com.au/</a></p>
+  <p class="tp-footer-fine">TutorPortal is an independent tool for tutors and students. Not affiliated with NESA or any school.</p>
+</footer>
+
+
 <script src="js/config.js"></script>
 <script src="js/auth.js"></script>
+<script src="js/site.js"></script>
 <script>
   const $ = (id) => document.getElementById(id);
   const qs = new URLSearchParams(location.search);
   let interval = qs.get('go') === 'year' ? 'year' : 'month';
   let plan = { signedIn: false, pro: false };
   const fmt = (iso) => new Date(iso).toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' });
-  const notice = (t, kind) => { const n = $('notice'); n.textContent = t; n.className = 'notice ' + (kind || ''); n.hidden = !t; };
+  const notice = (t, kind) => { const n = $('notice'); n.textContent = t; n.className = 'tp-notice' + (kind ? ' tp-notice--' + kind : ''); n.hidden = !t; };
 
   function paintPrice() {
     const y = interval === 'year';
     $('priceMain').textContent = y ? '$59.99' : '$5.99';
     $('priceUnit').textContent = y ? 'per year' : 'per month';
     $('priceNote').textContent = plan.pro ? '' : (y ? 'AUD. 7-day free trial, then billed yearly. Cancel any time.' : 'AUD. 7-day free trial, then billed monthly. Cancel any time.');
-    $('bill').querySelectorAll('button').forEach((b) => { const on = b.dataset.i === interval; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+    $('bill').querySelectorAll('button').forEach((b) => { const on = b.dataset.i === interval; b.setAttribute('aria-pressed', String(on)); });
   }
   $('bill').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { interval = b.dataset.i; paintPrice(); } });
 
@@ -139,7 +267,7 @@
     $('freeCta').hidden = plan.signedIn;
     if (plan.pro) {
       cta.textContent = 'Manage subscription';
-      cta.className = 'btn';
+      cta.className = 'tp-btn tp-btn--secondary';
       cta.disabled = !plan.hasCustomer && plan.status === 'manual';
       const bits = [];
       if (plan.status === 'trialing' && plan.trialEnd) bits.push(`Your free trial ends ${fmt(plan.trialEnd)}.`);
@@ -149,7 +277,7 @@
       notice('You are on Pro. ' + bits.join(' '), 'ok');
     } else {
       cta.textContent = plan.signedIn ? 'Start 7-day free trial' : 'Sign up and start free trial';
-      cta.className = 'btn primary';
+      cta.className = 'tp-btn tp-btn--primary';
       if (plan.signedIn && plan.hasCustomer) cta.textContent = 'Resubscribe to Pro';
     }
     paintPrice();
