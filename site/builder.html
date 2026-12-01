@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0e1015">
+<meta name="theme-color" content="#FCFAF6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0C1826" media="(prefers-color-scheme: dark)">
 <title>Build a Mathematics Advanced Practice Paper | TutorPortal</title>
 <meta name="description" content="Choose schools, difficulty and topics, then set questions, marks or working time. Build a print-ready paper in seconds.">
 <link rel="canonical" href="https://tutorportalapp.github.io/TutorPortal/builder.html">
@@ -15,34 +16,117 @@
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Build a Mathematics Advanced Practice Paper | TutorPortal">
 <meta name="twitter:description" content="Choose schools, difficulty and topics, then set questions, marks or working time. Build a print-ready paper in seconds.">
-<link rel="stylesheet" href="css/style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/paper.css">
 <script src="js/ui.js"></script>
+<script>
+// First visit with no saved choice: follow the device (light unless the device is set to dark). The switch in the header still saves a choice for every page.
+try { if (!localStorage.getItem('tp.theme')) document.documentElement.dataset.theme = (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; } catch (e) { document.documentElement.dataset.theme = 'light'; }
+</script>
 </head>
-<body>
-<header class="site-header">
-  <div class="wrap hdr">
-    <a class="brand" href="index.html">TutorPortal</a>
-    <nav class="nav" id="siteNav" aria-label="Main">
+<body class="tp-body">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<defs>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.7 2.7L16 9.5"/></symbol>
+<symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l4-1 11-11a2.1 2.1 0 0 0-3-3L5 16z"/><path d="M14 7l3 3"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+
+<symbol id="a-plot" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice">
+<rect width="600" height="400" class="f0"/>
+<circle cx="506" cy="336" r="78" class="f2"/>
+<path d="M60 0V400M120 0V400M180 0V400M240 0V400M300 0V400M360 0V400M420 0V400M480 0V400M540 0V400M0 80H600M0 160H600M0 240H600M0 320H600" class="st sc-1" stroke-width="2"/>
+<path d="M0 240H600M300 0V400" class="st sc-3" stroke-width="3"/>
+<path d="M120 40Q300 400 480 40" class="st sc-4" stroke-width="8"/>
+<path d="M110 75L330 295" class="st sc-l" stroke-width="4"/>
+<circle cx="210" cy="175" r="14" class="f3 sc-l" stroke-width="4"/>
+</symbol>
+
+<symbol id="a-waves" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice">
+<rect width="600" height="400" class="f0"/>
+<circle cx="468" cy="118" r="88" class="f2"/>
+<path d="M0 250C90 170 190 170 280 250S470 330 600 240V400H0Z" class="f1"/>
+<path d="M0 290C90 210 190 210 280 290S470 370 600 280V400H0Z" class="f3"/>
+<path d="M0 335C90 265 190 265 280 335S470 405 600 330V400H0Z" class="f4"/>
+<path d="M0 250C90 170 190 170 280 250S470 330 600 240" class="st sc-l" stroke-width="4"/>
+<circle cx="140" cy="190" r="13" class="fl"/><circle cx="140" cy="190" r="6" class="f4"/>
+</symbol>
+
+<symbol id="a-shapes" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice">
+<rect width="600" height="400" class="f0"/>
+<circle cx="450" cy="150" r="108" class="f1"/>
+<path d="M80 340V90L380 340Z" class="f3"/>
+<rect x="440" y="262" width="76" height="76" rx="16" transform="rotate(18 478 300)" class="f4"/>
+<path d="M80 300H120V340" class="st sc-l" stroke-width="4"/>
+<path d="M310 340A70 70 0 0 1 326 295" class="st sc-l" stroke-width="4"/>
+<circle cx="380" cy="340" r="10" class="fl"/><circle cx="80" cy="90" r="10" class="fl"/>
+</symbol>
+
+<symbol id="a-data" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice">
+<rect width="600" height="400" class="f0"/>
+<path d="M40 56H560M40 96H560M40 136H560" class="st sc-1" stroke-width="10" stroke-dasharray="0 40"/>
+<path d="M-10 340C130 340 170 100 300 100S470 340 610 340V420H-10Z" class="f1"/>
+<path d="M300 96V360" class="st sc-l" stroke-width="3" stroke-dasharray="2 10"/>
+<rect x="86" y="270" width="52" height="150" rx="14" class="f2"/>
+<rect x="156" y="230" width="52" height="190" rx="14" class="f3"/>
+<rect x="226" y="180" width="52" height="240" rx="14" class="f2"/>
+<rect x="296" y="130" width="52" height="290" rx="14" class="f4"/>
+<rect x="366" y="200" width="52" height="220" rx="14" class="f3"/>
+<rect x="436" y="250" width="52" height="170" rx="14" class="f2"/>
+</symbol>
+
+<symbol id="a-circle" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice">
+<rect width="600" height="400" class="f0"/>
+<circle cx="230" cy="200" r="130" class="f1"/><circle cx="230" cy="200" r="90" class="f2"/><circle cx="230" cy="200" r="50" class="f3"/>
+<path d="M230 200L336 125" class="st sc-l" stroke-width="7"/>
+<circle cx="336" cy="125" r="14" class="f4 sc-l" stroke-width="4"/>
+<circle cx="230" cy="200" r="10" class="fl"/>
+<path d="M230 200H600" class="st sc-l" stroke-width="3" stroke-dasharray="2 10"/>
+<path d="M360 200C395 80 445 80 480 200S565 320 600 200" class="st sc-4" stroke-width="8"/>
+</symbol>
+</defs>
+</svg>
+
+<header class="tp-header tp-wrap">
+  <div class="tp-nav">
+    <a class="tp-brand" href="index.html" aria-label="TutorPortal home">
+      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="9" class="tp-mark-bg"/><path d="M8 21v-8a6 6 0 0 1 12 0v8z" class="tp-mark-fg"/></svg>
+      TutorPortal
+    </a>
+    <nav class="tp-nl" id="siteNav" aria-label="Main">
       <a href="library.html">Library</a>
-      <a href="builder.html" class="active" aria-current="page">Builder</a>
+      <a href="builder.html" aria-current="page">Builder</a>
+      <a href="index.html#who">For tutoring businesses</a>
       <a href="pricing.html">Pricing</a>
-      <button type="button" class="nav-theme" data-theme-toggle><span class="tt-label">Switch to light mode</span></button>
+      <a class="tp-only-sm" id="menuLogin" href="login.html">Log in</a>
+      <button type="button" class="tp-nav-theme" data-theme-toggle><span class="tt-label">Switch to light mode</span></button>
     </nav>
-    <div class="hdr-right">
-      <a class="btn primary build-btn" href="builder.html">Build a paper</a>
-      <button type="button" class="btn icon-btn" id="themeBtn" data-theme-toggle></button>
-      <span id="authSlot"><a class="btn signin" href="login.html" aria-label="Sign in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span class="signin-text">Sign in</span></a></span>
-      <button type="button" class="btn icon-btn menu-btn" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="siteNav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <div class="tp-navr">
+      <button type="button" class="tp-iconbtn tp-theme-desk" id="themeBtn" data-theme-toggle></button>
+      <span id="authSlot"><a class="tp-login" href="login.html">Log in</a></span>
+      <a class="tp-btn tp-btn--primary tp-btn--sm tp-navcta" id="navCta" href="login.html?signup=1">Sign up free</a>
+      <button type="button" class="tp-iconbtn tp-menubtn" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="siteNav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </div>
   </div>
 </header>
 
-<section class="wrap lib-intro no-print" id="buildIntro" hidden>
-  <h1 class="page-title">Build a Practice Paper</h1>
-  <p class="page-sub" id="availSummary" aria-live="polite">Choose schools, difficulty and topics on the left, then how many questions you want.</p>
+<section class="tp-wrap app-intro no-print" id="buildIntro" hidden aria-labelledby="bld-title">
+  <h1 class="tp-h1 tp-h1--md" id="bld-title">Build a Practice Paper</h1>
+  <p class="tp-lead" id="availSummary" aria-live="polite">Choose schools, difficulty and topics on the left, then how many questions you want.</p>
 </section>
 
-<div class="shell" id="gate-main" hidden>
+<div class="shell tp-wrap" id="gate-main" hidden>
   <aside class="side no-print">
     <div id="schools"></div>
     <div id="levels"></div>
@@ -52,17 +136,15 @@
   </aside>
 
   <main class="main">
-    <p class="crumb no-print"><a href="index.html">TutorPortal</a> / Builder</p>
-
     <!-- Settings -->
     <section id="choose" class="no-print">
       <div class="preview-banner plan-bar" id="planBar" hidden>
         <p class="pb-text"><strong id="planLeft">Free plan</strong> <span id="planReset"></span> <span id="planNote"></span> Free papers have a watermark and no cover page, and are not saved.</p>
-        <div class="pb-actions"><a class="btn primary" href="pricing.html">Try Pro free for 7 days</a></div>
+        <div class="pb-actions"><a class="tp-btn tp-btn--primary tp-btn--sm" href="pricing.html">Try Pro free for 7 days</a></div>
       </div>
-      <div class="preview-banner" id="previewBanner" hidden>
+      <div class="preview-banner no-print" id="previewBanner" hidden>
         <p class="pb-text"><strong>Get access to <span id="previewTotal">the full question bank</span> by logging in.</strong> You are trying the preview: one sample paper built from a small set of questions.</p>
-        <div class="pb-actions"><a class="btn primary" href="login.html?signup=1&amp;next=builder.html">Sign up free</a><a class="btn" href="login.html?next=builder.html">Log in</a></div>
+        <div class="pb-actions"><a class="tp-btn tp-btn--primary tp-btn--sm" href="login.html?signup=1&amp;next=builder.html">Sign up free</a><a class="tp-btn tp-btn--secondary tp-btn--sm" href="login.html?next=builder.html">Log in</a></div>
       </div>
       <div class="panel" id="previewControls" hidden>
         <h2>Try the builder</h2>
@@ -72,52 +154,52 @@
       <div class="panel">
         <h2>How should the paper be sized?</h2>
         <p class="hint">Choose by number of questions, or set the marks or working time for each section. Limits adjust to what is available for your choices.</p>
-        <div class="seg" id="mode" role="group" aria-label="Size the paper by">
-          <button data-m="count" class="on" aria-pressed="true">Number of questions</button>
-          <button data-m="marks" aria-pressed="false">Total marks</button>
-          <button data-m="time" aria-pressed="false">Working time</button>
+        <div class="tp-seg" id="mode" role="group" aria-label="Size the paper by">
+          <button type="button" data-m="count" class="on" aria-pressed="true">Number of questions</button>
+          <button type="button" data-m="marks" aria-pressed="false">Total marks</button>
+          <button type="button" data-m="time" aria-pressed="false">Working time</button>
         </div>
-        <div class="row" id="modeCount" style="margin-top:16px">
-          <div>
+        <div class="row" id="modeCount">
+          <div class="tp-field">
             <label for="nMC">Section I: multiple choice</label>
             <input type="number" id="nMC" min="0" value="5">
             <div class="avail" id="availMC"></div>
           </div>
-          <div>
+          <div class="tp-field">
             <label for="nWR">Section II: written response</label>
             <input type="number" id="nWR" min="0" value="5">
             <div class="avail" id="availWR"></div>
           </div>
         </div>
         <div id="modeMarks" hidden>
-          <div class="row" style="margin-top:16px">
-            <div>
+          <div class="row">
+            <div class="tp-field">
               <label for="tMC">Section I marks (multiple choice)</label>
               <input type="number" id="tMC" min="0" value="10">
               <div class="avail" id="availMCm"></div>
             </div>
-            <div>
+            <div class="tp-field">
               <label for="tWR">Section II marks (written response)</label>
               <input type="number" id="tWR" min="0" value="40">
               <div class="avail" id="availWRm"></div>
             </div>
           </div>
-          <p class="hint" id="marksTotal" style="margin:12px 0 0"></p>
+          <p class="hint hint--total" id="marksTotal"></p>
         </div>
         <div id="modeTime" hidden>
-          <div class="row" style="margin-top:16px">
-            <div>
+          <div class="row">
+            <div class="tp-field">
               <label for="tTMC">Section I time (minutes)</label>
               <input type="number" id="tTMC" min="0" step="5" value="15">
               <div class="avail" id="availTMC"></div>
             </div>
-            <div>
+            <div class="tp-field">
               <label for="tTWR">Section II time (minutes)</label>
               <input type="number" id="tTWR" min="0" step="5" value="75">
               <div class="avail" id="availTWR"></div>
             </div>
           </div>
-          <p class="hint" id="timeTotal" style="margin:12px 0 0"></p>
+          <p class="hint hint--total" id="timeTotal"></p>
         </div>
       </div>
       <div class="panel" id="proOpts">
@@ -126,54 +208,80 @@
           <label class="chip"><input type="checkbox" id="optExclude"> Exclude questions I have already used</label>
           <label class="chip"><input type="checkbox" id="optStarred"> Only my starred questions</label>
         </div>
-        <p class="hint" id="proNote" style="margin:10px 0 0"></p>
+        <p class="hint hint--total" id="proNote"></p>
       </div>
       </div>
       <div class="bar">
         <span class="msg" id="loadMsg">Loading questions...</span>
-        <button class="btn primary" id="build" disabled>Build paper</button>
+        <button type="button" class="tp-btn tp-btn--primary tp-btn--lg" id="build" disabled>Build paper</button>
       </div>
     </section>
 
     <!-- Preview -->
     <section id="preview" hidden>
-      <div class="bar no-print" style="margin-bottom:16px">
-        <div style="flex:1 1 320px;min-width:220px">
-          <label for="title">Paper title</label>
-          <input type="text" id="title" class="title-input" value="Mathematics Advanced">
+      <div class="tool no-print">
+        <div class="tool-fields">
+          <div class="tp-field tool-title">
+            <label for="title">Paper title</label>
+            <input type="text" id="title" class="title-input" value="Mathematics Advanced">
+          </div>
+          <div class="tp-field tool-tutor">
+            <label for="tutor">Tutor name</label>
+            <input type="text" id="tutor" placeholder="Shown on the paper" maxlength="60">
+          </div>
         </div>
-        <div style="flex:0 1 200px">
-          <label for="tutor">Tutor name</label>
-          <input type="text" id="tutor" placeholder="Shown on the paper" maxlength="60">
+        <div class="tool-view">
+          <div class="tp-seg" id="viewSeg" role="group" aria-label="Preview">
+            <button type="button" data-v="paper" class="on" aria-pressed="true">Paper</button>
+            <button type="button" data-v="key" aria-pressed="false">Answer key</button>
+          </div>
+          <label class="chip"><input type="checkbox" id="optCover" checked> Cover page <span class="pro-tag only-free">Pro</span></label>
+          <label class="chip"><input type="checkbox" id="optLines"> Working lines</label>
+          <label class="chip"><input type="checkbox" id="optFormulas"> NESA reference sheet</label>
         </div>
-        <button class="btn" id="back">Back</button>
-        <button class="btn" id="reshuffle">Shuffle again</button>
-        <button class="btn" id="complete">Mark completed</button>
-        <button class="btn primary" id="print">Print / save as PDF</button>
-      </div>
-      <div class="bar no-print" style="margin-bottom:12px">
-        <div class="seg" id="viewSeg" role="group" aria-label="Preview">
-          <button data-v="paper" class="on" aria-pressed="true">Paper</button>
-          <button data-v="key" aria-pressed="false">Answer key</button>
+        <div class="tool-actions">
+          <button type="button" class="tp-btn tp-btn--ghost tp-btn--sm" id="back">Back</button>
+          <button type="button" class="tp-btn tp-btn--secondary tp-btn--sm" id="reshuffle">Shuffle again</button>
+          <button type="button" class="tp-btn tp-btn--secondary tp-btn--sm" id="complete">Mark completed</button>
+          <button type="button" class="tp-btn tp-btn--primary tp-btn--sm" id="print">Print / save as PDF</button>
         </div>
-        <label class="chip"><input type="checkbox" id="optCover" checked> Cover page <span class="pro-tag only-free">Pro</span></label>
-        <label class="chip"><input type="checkbox" id="optLines"> Working lines</label>
-        <label class="chip"><input type="checkbox" id="optFormulas"> NESA reference sheet</label>
       </div>
       <p class="msg no-print" id="histMsg" aria-live="polite"></p>
       <p class="msg no-print" id="paperMeta" aria-live="polite"></p>
-      <p class="msg no-print" id="refMsg" aria-live="polite" style="color:var(--accent)"></p>
-      <div class="pages-host"><div class="pages" id="pages"></div><div class="pages" id="keyPages" hidden></div></div>
+      <p class="msg msg--accent no-print" id="refMsg" aria-live="polite"></p>
+      <div class="desk"><div class="pages-host"><div class="pages" id="pages"></div><div class="pages" id="keyPages" hidden></div></div></div>
     </section>
   </main>
 </div>
 
 
-<footer class="site-footer"><div class="wrap"><p class="foot-src">All questions are sourced from NSW school papers found at <a href="https://thsconline.com.au/" rel="noopener" target="_blank">https://thsconline.com.au/</a></p>TutorPortal is an independent tool for tutors and students. Not affiliated with NESA or any school. <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></div></footer>
+<footer class="tp-footer tp-wrap">
+  <div class="tp-footer-row">
+    <a class="tp-brand" href="index.html" aria-label="TutorPortal home">
+      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="9" class="tp-mark-bg"/><path d="M8 21v-8a6 6 0 0 1 12 0v8z" class="tp-mark-fg"/></svg>
+      TutorPortal
+    </a>
+    <nav class="tp-footer-nav" aria-label="Footer">
+      <a href="library.html">Library</a>
+      <a href="builder.html">Builder</a>
+      <a href="pricing.html">Pricing</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
+      <a href="login.html">Log in</a>
+    </nav>
+    <small>© 2026 TutorPortal</small>
+  </div>
+  <p class="tp-footer-fine">All questions are sourced from NSW school papers found at <a href="https://thsconline.com.au/" rel="noopener" target="_blank">https://thsconline.com.au/</a></p>
+  <p class="tp-footer-fine">TutorPortal is an independent tool for tutors and students. Not affiliated with NESA or any school.</p>
+</footer>
+
+
 <script src="js/config.js"></script>
 <script src="js/auth.js"></script>
 <script src="js/paper-render.js"></script>
 <script src="js/render.js"></script>
 <script src="js/app.js"></script>
+<script src="js/site.js"></script>
+
 </body>
 </html>

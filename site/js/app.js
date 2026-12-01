@@ -574,7 +574,7 @@
   }
   function setupPro() {
     TP.favs.load().catch(() => {});
-    TP.papers.list().then((l) => { USED = new Set(l.flatMap((r) => r.question_ids || [])); refreshLimits(); }).catch(() => {});
+    TP.papers.list().then((l) => { USED = new Set(l.flatMap((r) => r.question_ids || [])); if (UNITS.length) refreshLimits(); }).catch(() => {});
   }
   const proOnly = (el, what) => el.addEventListener('click', (e) => { if (!PRO) { e.preventDefault(); TPUI.proPrompt(what); } });
   function limitDialog(r) {

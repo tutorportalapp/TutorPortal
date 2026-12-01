@@ -14,13 +14,6 @@
 .hm-h1 { margin: 0; font: 500 clamp(2.375rem, 5.4vw, 4.5rem)/1.03 var(--f-serif); letter-spacing: -.028em; text-wrap: balance; }
 .hm-hero-sub { margin: 0; font-size: 1.1875rem; line-height: 1.55; max-width: 540px; }
 .hm-actions { display: flex; flex-wrap: wrap; gap: 12px; }
-.hm-aud-block { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
-.hm-aud-label { margin: 0; font: 600 .8125rem/1.2 var(--f-sans); }
-.hm-aud { display: flex; flex-wrap: wrap; gap: 8px; }
-.hm-chip { min-height: 44px; padding: 0 18px; border-radius: var(--r-pill); cursor: pointer; font: 600 .9375rem/1 var(--f-sans); background: var(--surface); color: var(--ink); border: 2px solid var(--surface);
-  transition: transform var(--t-1) var(--ease-out), background-color var(--t-2) var(--ease-out), color var(--t-2) var(--ease-out), border-color var(--t-2) var(--ease-out); }
-.hm-chip:active { transform: scale(.97); }
-.hm-chip[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
 .hm-hero-art { position: relative; min-height: 320px; }
 
 /* ---------- reassurance strip ---------- */
