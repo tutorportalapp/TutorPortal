@@ -127,7 +127,12 @@ try { if (!localStorage.getItem('tp.theme')) document.documentElement.dataset.th
   </div>
 
   <div id="histBody">
-    <div class="hist-tools" role="group" aria-label="Clear papers">
+    <div class="hist-filter" id="histFilter" hidden>
+      <label for="stuFilter">Show papers assigned to</label>
+      <span class="sel"><select id="stuFilter"><option value="">All students</option></select><svg class="tp-ic tp-ic--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
+    </div>
+
+    <div class="hist-tools" id="histTools" role="group" aria-label="Clear papers">
       <button type="button" class="tp-btn tp-btn--secondary tp-btn--sm" id="clrRecent">Clear recent</button>
       <button type="button" class="tp-btn tp-btn--secondary tp-btn--sm" id="clrDone">Clear completed</button>
       <button type="button" class="tp-btn tp-btn--secondary tp-btn--sm" id="clrAll">Clear all</button>
@@ -143,6 +148,7 @@ try { if (!localStorage.getItem('tp.theme')) document.documentElement.dataset.th
       <div id="done" class="h-list"></div>
     </section>
 
+    <p class="hint hist-note">Papers you have assigned to a student stay in that student&rsquo;s folder, even if you clear them here.</p>
     <p class="msg" id="msg" role="status" aria-live="polite"></p>
   </div>
 </main>
@@ -171,59 +177,8 @@ try { if (!localStorage.getItem('tp.theme')) document.documentElement.dataset.th
 
 <script src="js/config.js"></script>
 <script src="js/auth.js"></script>
-<script>
-  const $ = (id) => document.getElementById(id);
-  let all = [];
-  const fmt = (iso) => new Date(iso).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' });
-  function row(r) {
-    const n = (r.settings.mc || []).length + (r.settings.wr || []).length;
-    const d = document.createElement('div');
-    d.className = 'h-row';
-    const t = document.createElement('div');
-    const a = document.createElement('a');
-    a.href = 'builder.html?paper=' + encodeURIComponent(r.id);
-    a.textContent = r.title || 'Untitled paper';
-    a.className = 'h-name';
-    const m = document.createElement('div');
-    m.className = 'msg';
-    m.textContent = `${n} question${n === 1 ? '' : 's'} · ${fmt(r.updated_at || r.created_at)}`;
-    t.append(a, m);
-    const acts = document.createElement('div');
-    acts.className = 'h-acts';
-    const mk = (label, fn) => { const b = document.createElement('button'); b.className = 'btn'; b.textContent = label; b.onclick = fn; return b; };
-    acts.append(
-      mk(r.completed ? 'Undo complete' : 'Mark completed', async () => { await TP.papers.update(r.id, { completed: !r.completed, completed_at: r.completed ? null : new Date().toISOString() }); load(); }),
-      mk('Delete', async () => { await TP.papers.remove([r.id]); load(); })
-    );
-    d.append(t, acts);
-    return d;
-  }
-  function draw() {
-    const rec = all.filter((r) => !r.completed), done = all.filter((r) => r.completed);
-    for (const [box, list, label, cnt] of [['recent', rec, 'No recently built papers.', 'nRecent'], ['done', done, 'No completed papers yet.', 'nDone']]) {
-      const empty = box === 'recent'
-        ? TPUI.empty('Your history is empty', 'Papers you build appear here so you can reprint them later.', [{ label: 'Build your first paper', href: 'builder.html', primary: true }])
-        : TPUI.empty('No completed papers yet', 'Mark a paper as completed once a student has finished it.');
-      $(box).replaceChildren(...(list.length ? list.map(row) : [empty]));
-      $(cnt).textContent = `${list.length} item${list.length === 1 ? '' : 's'}`;
-    }
-  }
-  async function load() {
-    try { all = await TP.papers.list(); draw(); } catch { $('msg').textContent = 'Could not load your history.'; }
-  }
-  const clear = (pred) => async () => { await TP.papers.remove(all.filter(pred).map((r) => r.id)); load(); };
-  $('clrRecent').onclick = clear((r) => !r.completed);
-  $('clrDone').onclick = clear((r) => r.completed);
-  $('clrAll').onclick = clear(() => true);
-  TP.requireLogin().then(() => TP.plan()).then((pl) => {
-    $('gate-main').hidden = false;
-    if (pl.pro) { load(); return; }
-    $('histBody').hidden = true;
-    const g = $('proGate');
-    g.hidden = false;
-    g.replaceChildren(TPUI.empty('History is a Pro feature', pl.status === 'canceled' || pl.hasCustomer ? 'Your saved papers are kept safe and come back as soon as you resubscribe.' : 'Pro saves every paper you build so you can reprint it later, and lets you mark papers as completed. Free accounts can still print or save any paper as a PDF when they build it.', [{ label: 'Try Pro free for 7 days', href: 'pricing.html', primary: true }, { label: 'Build a paper', href: 'builder.html' }]));
-  });
-</script>
+<script src="js/students.js"></script>
+<script src="js/history.js"></script>
 <script src="js/site.js"></script>
 
 </body>

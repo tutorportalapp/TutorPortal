@@ -175,6 +175,7 @@
             catch (err) { m.textContent = 'Manage subscription'; m.disabled = false; alert(err.message); }
           });
         }
+        item('Students', null, 'students.html');
         item('History', null, 'history.html');
         const th = mk('button', 'acct-item', null);
         th.type = 'button'; th.setAttribute('role', 'menuitem'); th.setAttribute('data-theme-toggle', '');

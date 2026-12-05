@@ -53,7 +53,7 @@
     const t = (Number($('tTMC').value) || 0) + (Number($('tTWR').value) || 0);
     $('timeTotal').textContent = `Total working time: ${TPR.duration(t)}`;
     $('build').disabled = mc.length + wr.length === 0;
-    if (PRO) $('proNote').textContent = `${USED.size ? USED.size + ' question parts are in your saved papers. ' : ''}${TP.favs.set.question.size} starred ${TP.favs.set.question.size === 1 ? 'question' : 'questions'}.`;
+    if (PRO) $('proNote').textContent = `${USED.size ? USED.size + ' question parts are in your saved or assigned papers. ' : ''}${TP.favs.set.question.size} starred ${TP.favs.set.question.size === 1 ? 'question' : 'questions'}.`;
     $('availSummary').textContent = `${mc.length + wr.length} questions match your choices: ${mc.length} multiple choice and ${wr.length} written response.`;
   }
 
@@ -162,7 +162,7 @@
   // ---- history ----
   const keysOf = (c) => ({ mc: c.mc.map((u) => u.key), wr: c.wr.map((u) => u.key), tutor: $('tutor').value, cover: $('optCover').checked, lines: $('optLines').checked, formulas: $('optFormulas').checked });
   async function saveHistory(silent) {
-    if (!PRO) return;
+    if (!PRO || reprint) return; // a paper reopened from a student's folder is not copied into History
     const rec = { title: $('title').value, settings: keysOf(current), question_ids: [...current.mc, ...current.wr].flatMap((u) => u.parts.map((p) => p.id)) };
     try {
       if (currentId) await TP.papers.update(currentId, rec);
@@ -187,6 +187,33 @@
     renderPaper();
     TP.papers.update(rec.id, {}).catch(() => {}); // bumps it to the top of recently built
     $('complete').textContent = rec.completed ? 'Completed' : 'Mark completed';
+  }
+
+  // ---- students ----
+  // Reopens a paper from a student's folder (builder.html?assignment=id) exactly as it was assigned. Shuffling and "Mark completed"
+  // are hidden, and it is not copied into History, so the folder stays the one record of it.
+  const setReprint = (on) => { $('reshuffle').hidden = on; $('complete').hidden = on || !PRO; };
+  async function openAssignment(id) {
+    let a = null;
+    try { a = await TP.assignments.get(id); } catch {}
+    if (!a) { TPUI.toast('That assigned paper could not be found.'); return; }
+    const s = a.settings || {};
+    const byKey = new Map(UNITS.map((u) => [u.key, u]));
+    const pick = (ks) => ks.flatMap((k) => byKey.has(k) ? [byKey.get(k)] : UNITS.filter((u) => u.key.startsWith(k + '|')));
+    current = { mc: pick(s.mc || []), wr: pick(s.wr || []) };
+    const missing = (s.mc || []).length + (s.wr || []).length - current.mc.length - current.wr.length;
+    reprint = a; currentId = null;
+    $('title').value = a.title || $('title').value;
+    $('optCover').checked = s.cover !== false;
+    $('optLines').checked = !!s.lines;
+    $('optFormulas').checked = !!s.formulas;
+    if (s.tutor) $('tutor').value = s.tutor;
+    setReprint(true);
+    renderPaper();
+    const stu = await TP.students.get(a.student_id).catch(() => null);
+    const msg = $('histMsg');
+    msg.replaceChildren(document.createTextNode('Opened from '), stu ? el('a', { href: `students.html?s=${stu.id}`, text: `${stu.name}’s folder` }) : document.createTextNode('a student’s folder'), document.createTextNode('. This copy is not added to your History.'));
+    if (missing > 0) msg.append(document.createTextNode(` ${plural(missing, 'question')} from this paper ${missing === 1 ? 'is' : 'are'} no longer in the question bank.`));
   }
 
   // ---- A4 paper ----
@@ -496,7 +523,7 @@
         if (!r.ok) { planBar(r); limitDialog(r); return; }
         if (r.used != null) planBar(r);
       }
-      run($('build'), 'Building your paper\u2026', () => { currentId = null; generate(); window.scrollTo(0, 0); });
+      run($('build'), 'Building your paper\u2026', () => { currentId = null; if (reprint) { reprint = null; setReprint(false); } generate(); window.scrollTo(0, 0); });
     });
     proOnly($('optCover'), 'The cover page');
     proOnly($('optExclude'), 'Excluding questions you have already used');
@@ -529,11 +556,23 @@
       $('complete').textContent = done ? 'Completed' : 'Mark completed';
       TPUI.toast(done ? 'Marked as completed' : 'Marked as not completed');
     });
+    $('assign').addEventListener('click', () => {
+      if (!PRO) { TPUI.proPrompt('Assigning papers to students'); return; }
+      if (!current || !window.TPAssign) return;
+      const S = stats();
+      const ids = [...current.mc, ...current.wr].flatMap((u) => u.parts.map((p) => p.id));
+      TPAssign.open({
+        title: $('title').value.trim() || 'Mathematics Advanced',
+        summary: `${plural(S.nMC + S.nWR, 'question')} · ${plural(S.total, 'mark')}`,
+        payload: { paper_id: currentId, settings: keysOf(current), question_ids: ids, score_total: S.total },
+        onDone: () => { ids.forEach((id) => USED.add(id)); if ($('optExclude').checked) refreshLimits(); },
+      });
+    });
     $('print').addEventListener('click', () => { for (const w of [$('pages'), $('keyPages')]) w.style.zoom = '1'; (view === 'paper' ? refDone : Promise.resolve()).then(() => { window.print(); setTimeout(fit, 300); }); });
     window.addEventListener('resize', fit);
   }
 
-  let PREVIEW = false, PRO = false, LOCKED = [], USED = new Set();
+  let PREVIEW = false, PRO = false, LOCKED = [], USED = new Set(), reprint = null;
   // Logged-out visitors get a fixed sample paper: the 20 questions the sync job marked as preview questions.
   function setupPreview() {
     document.body.classList.add('is-preview');
@@ -544,6 +583,7 @@
     $('fullControls').hidden = true;
     $('previewControls').hidden = false;
     $('complete').hidden = true;
+    $('assign').hidden = true;
     $('histMsg').hidden = true;
     TP.meta().then((m) => { if (m && m.questions) $('previewTotal').textContent = m.questions.toLocaleString('en-AU') + ' questions'; });
   }
@@ -574,7 +614,9 @@
   }
   function setupPro() {
     TP.favs.load().catch(() => {});
-    TP.papers.list().then((l) => { USED = new Set(l.flatMap((r) => r.question_ids || [])); if (UNITS.length) refreshLimits(); }).catch(() => {});
+    // questions already used = those in saved papers and those given to students
+    Promise.all([TP.papers.list(), TP.assignments ? TP.assignments.list().catch(() => []) : []])
+      .then(([l, asg]) => { USED = new Set([...l, ...asg].flatMap((r) => r.question_ids || [])); if (UNITS.length) refreshLimits(); }).catch(() => {});
   }
   const proOnly = (el, what) => el.addEventListener('click', (e) => { if (!PRO) { e.preventDefault(); TPUI.proPrompt(what); } });
   function limitDialog(r) {
@@ -605,6 +647,8 @@
       if (PRO && new URLSearchParams(location.search).get('starred') === '1') { const o = $('optStarred'); o.checked = true; o.dispatchEvent(new Event('change')); }
       const open = new URLSearchParams(location.search).get('paper');
       if (open && PRO) openSaved(open);
+      const asg = new URLSearchParams(location.search).get('assignment');
+      if (asg && PRO && !open) openAssignment(asg);
       $('loadMsg').textContent = PREVIEW ? '' : `${UNITS.length} questions from ${new Set(ROWS.map((r) => r.s + r.y)).size} papers`;
       if (PREVIEW) { const mcN = UNITS.filter((u) => u.sec === 'I').length; $('previewCounts').textContent = `${mcN} multiple choice and ${UNITS.length - mcN} written response questions`; }
     })

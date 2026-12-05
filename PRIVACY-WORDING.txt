@@ -1,0 +1,33 @@
+Suggested changes to the Privacy page (privacy.html) for the Students feature
+==============================================================================
+Nothing has been changed on the live Privacy page. These are proposals for you
+to review. This is not legal advice; if you want certainty about your
+obligations when you store details about students (many of them under 18),
+check with a lawyer.
+
+1. "What we collect": add this paragraph after the one about saved papers
+
+   If you use the Students feature in Pro, we also store the students you add
+   (a first name, an optional year or class, and any notes you write about
+   them) and the papers you assign to each one, with due dates, whether they
+   are completed, and any score you enter. Students do not have accounts and
+   never see this information. Please use first names only.
+
+2. "Where it is stored": replace the second sentence
+
+   Now:       Accounts, saved papers and plan status are stored with Supabase...
+   Suggested: Accounts, saved papers, students, assigned papers and plan status
+              are stored with Supabase, our database and sign-in provider.
+              Each user can only access their own saved papers, students and
+              assigned papers.
+
+3. "Your choices": add
+
+   You can remove an assigned paper, archive a student, or delete a student at
+   any time. Deleting a student also deletes the papers assigned to them and
+   your notes about them.
+
+4. Change "Last updated" to the date you publish the change.
+
+Worth considering: a line in the Terms saying tutors are responsible for
+having the right to record their students' first names and notes.

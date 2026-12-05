@@ -5,6 +5,14 @@
 
 .hist { padding-bottom: 72px; }
 
+/* show papers assigned to one student */
+.hist-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 16px; }
+.hist-filter label { font: 600 .875rem/1 var(--f-sans); color: var(--ink-2); }
+.hist-note { margin: 24px 0 0; }
+.h-stu { margin: 6px 0 0; font-size: .875rem; color: var(--ink-2); }
+.h-stu a { color: var(--ink); font-weight: 600; text-underline-offset: 3px; }
+.h-stu a:hover { color: var(--brand-strong); }
+
 /* buttons that clear lists */
 .hist-tools { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 8px; }
 

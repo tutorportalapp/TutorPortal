@@ -13,6 +13,8 @@
   const f = { school: new Set(), year: new Set(), topic: new Set(), level: new Set(), type: new Set(), star: false, text: '', view: 'papers', sort: 'school', page: 0 };
   let openKey = null;
   let rank = null; // Map unitKey -> random number while shuffled
+  const picked = new Set(); // unit keys ticked to assign to a student (kept while paging and filtering)
+  let lastList = [];        // the unlocked questions in the current results
 
   const paperKey = (x) => `${x.school}|${x.year}`;
   const FILTER_KEYS = ['school', 'year', 'topic', 'level', 'type'];
@@ -110,6 +112,26 @@
     }
   }
 
+  // ---- assigning to a student (Pro) ----
+  const pl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+  // Section I in bank order, Section II easy to hard (the same order the Builder uses)
+  async function assignUnits(title, units, after) {
+    if (!PRO) { TPUI.proPrompt('Assigning papers and questions to students'); return; }
+    const sel = units.filter((u) => !u.locked);
+    if (!sel.length || !window.TPAssign) return;
+    const mc = sel.filter((u) => u.sec === 'I');
+    const wr = sel.filter((u) => u.sec === 'II').sort((a, b) => TPR.avgDiff(a) - TPR.avgDiff(b) || a.marks - b.marks);
+    const marks = sel.reduce((t, u) => t + u.marks, 0);
+    const tutor = await TP.tutorName().catch(() => '');
+    TPAssign.open({
+      title,
+      summary: `${pl(sel.length, 'question')} \u00b7 ${pl(marks, 'mark')}`,
+      payload: { paper_id: null, settings: { mc: mc.map((u) => u.key), wr: wr.map((u) => u.key), tutor: tutor || '', cover: true, lines: false, formulas: false }, question_ids: [...mc, ...wr].flatMap((u) => u.parts.map((p) => p.id)), score_total: marks },
+      onDone: after,
+    });
+  }
+  const pickedUnits = () => UNITS.filter((u) => picked.has(u.key));
+
   // ---- star button ----
   function starBtn(kind, key, what) {
     const b = el('button', { class: 'star' + (TP.favs.has(kind, key) ? ' on' : ''), type: 'button', 'aria-label': `Star ${what}`, title: 'Star', 'aria-pressed': String(TP.favs.has(kind, key)) });
@@ -181,12 +203,14 @@
           [...p.modules].sort().forEach((m) => tags.append(el('span', { class: 'badge', text: m })));
           const view = el('button', { class: 'btn', type: 'button', text: 'View its questions' });
           view.addEventListener('click', () => { f.school = new Set([p.school]); f.year = new Set([String(p.year)]); f.view = 'questions'; f.page = 0; sync(); draw(); window.scrollTo(0, 0); });
+          const asg = el('button', { class: 'btn', type: 'button', text: 'Assign this paper' });
+          asg.addEventListener('click', () => assignUnits(`${p.school} ${p.year} Trial`, p.units));
           tb.append(el('tr', { class: 'drow', id: did }, el('td', { colspan: '6' }, el('div', { class: 'detail' },
             el('div', {},
               el('div', { class: 't', text: `${p.school} ${p.year} \u00b7 Maths Advanced` }),
               el('p', { text: `${p.mc} multiple choice \u00b7 ${p.wr} written response \u00b7 ${p.marks} marks` }),
               tags),
-            el('div', { class: 'h-acts' }, view,
+            el('div', { class: 'h-acts' }, view, asg,
               el('a', { class: 'btn primary', href: `builder.html?school=${encodeURIComponent(p.school)}`, text: `Build from ${p.school}` }))))));
         }
       });
@@ -213,10 +237,18 @@
             el('span', { class: 'lt', text: 'Locked. Upgrade to Pro to see the full question and add it to a paper.' }),
             el('a', { class: 'btn primary', href: 'pricing.html', text: 'Unlock with Pro' })))
       : el('div', { class: 'qpaper' }, TPR.renderUnit(u, null, DIAG));
-    return el('article', { class: 'qcard' + (u.locked ? ' locked' : '') },
-      el('div', { class: 'qc-head' }, meta, starBtn('question', u.key, `${u.school} ${u.year} ${TPR.partLabel(u)}`)),
-      tags,
-      body);
+    const art = el('article', { class: 'qcard' + (u.locked ? ' locked' : '') + (picked.has(u.key) ? ' picked' : '') });
+    const acts = el('div', { class: 'qc-acts' });
+    if (!u.locked) {
+      const cb = el('input', { type: 'checkbox', 'aria-label': `Select ${u.school} ${u.year} ${TPR.partLabel(u)} to assign to a student` });
+      cb.checked = picked.has(u.key);
+      cb.addEventListener('click', (e) => { if (!PRO) { e.preventDefault(); TPUI.proPrompt('Assigning questions to students'); } });
+      cb.addEventListener('change', () => { cb.checked ? picked.add(u.key) : picked.delete(u.key); art.classList.toggle('picked', cb.checked); updateStarBar(); });
+      acts.append(el('label', { class: 'qsel' }, cb, el('span', { text: 'Select' })));
+    }
+    acts.append(starBtn('question', u.key, `${u.school} ${u.year} ${TPR.partLabel(u)}`));
+    art.append(el('div', { class: 'qc-head' }, meta, acts), tags, body);
+    return art;
   }
 
   function drawQuestions() {
@@ -227,6 +259,7 @@
     const pages = Math.max(1, Math.ceil(list.length / PAGE));
     f.page = Math.min(f.page, pages - 1);
     resultCount = list.length;
+    lastList = list.filter((u) => !u.locked);
     $('shown').textContent = `${list.length} of ${UNITS.length} questions${rank ? ' \u00b7 shuffled' : ''}`;
     $('unshuffle').hidden = !rank;
     const L = $('qlist');
@@ -294,12 +327,19 @@
     if (focusAfter) { const t = document.querySelector(`.rt[data-key="${CSS.escape(focusAfter)}"]`); focusAfter = null; if (t) t.focus(); }
   }
 
-  // Sticky bar for Pro users who have starred questions. Free accounts cannot star, so they never see it.
+  // Sticky bars for Pro users: "Build a paper from N starred", or, while questions are ticked, "N selected: Assign to student".
+  // Only one shows at a time; the selection bar takes over until it is cleared. Free accounts cannot star or select, so they never see either.
   function updateStarBar() {
     const n = PRO ? TP.favs.set.question.size : 0;
-    $('starBar').hidden = n === 0;
-    document.body.classList.toggle('has-starbar', n > 0);
+    const k = picked.size;
+    $('selBar').hidden = k === 0;
+    $('starBar').hidden = n === 0 || k > 0;
+    document.body.classList.toggle('has-starbar', n > 0 || k > 0);
     $('starBarBtn').textContent = `Build a paper from ${n} starred`;
+    if (k) $('selText').textContent = `${pl(k, 'question')} selected \u00b7 ${pl(pickedUnits().reduce((t, u) => t + u.marks, 0), 'mark')}`;
+    const tools = f.view === 'questions' && PRO && lastList.length > 0;
+    $('selTools').hidden = !tools;
+    if (tools) $('selAll').textContent = lastList.every((u) => picked.has(u.key)) ? `Deselect these ${lastList.length}` : `Select all ${lastList.length} results`;
   }
 
   const setStarBox = () => { $('starBox').classList.toggle('on', f.star); $('starBox').setAttribute('aria-pressed', String(f.star)); };
@@ -357,6 +397,13 @@
     $('shuffle').addEventListener('click', () => { rank = new Map(UNITS.map((u) => [u.key, Math.random()])); f.page = 0; draw(); });
     $('unshuffle').addEventListener('click', () => { rank = null; f.page = 0; draw(); });
     $('reset').addEventListener('click', resetAll);
+    $('selAll').addEventListener('click', () => { const all = lastList.every((u) => picked.has(u.key)); lastList.forEach((u) => (all ? picked.delete(u.key) : picked.add(u.key))); draw(); });
+    $('selClear').addEventListener('click', () => { picked.clear(); draw(); ($('selTools').hidden ? $('q') : $('selAll')).focus(); });
+    $('selAssign').addEventListener('click', () => {
+      const us = pickedUnits();
+      const from = [...new Set(us.map((u) => `${u.school} ${u.year}`))];
+      assignUnits(from.length === 1 ? `${from[0]} selected questions` : 'Selected questions', us, () => { picked.clear(); draw(); });
+    });
     $('filtersBtn').addEventListener('click', openSheet);
     $('sheetClose').addEventListener('click', closeSheet);
     $('sheetDone').addEventListener('click', closeSheet);

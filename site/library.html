@@ -186,6 +186,7 @@ try { if (!localStorage.getItem('tp.theme')) document.documentElement.dataset.th
 
     <div class="chips no-print" id="chips" role="group" aria-label="Active filters" hidden></div>
     <p class="res-count" id="shown" role="status" aria-live="polite">Loading the library&hellip;</p>
+    <div class="sel-tools no-print" id="selTools" hidden><button type="button" class="linkbtn" id="selAll">Select all results</button></div>
 
     <div class="skel-list" id="skel" aria-hidden="true">
       <div class="skel-row"></div><div class="skel-row"></div><div class="skel-row"></div><div class="skel-row"></div><div class="skel-row"></div><div class="skel-row"></div>
@@ -225,6 +226,12 @@ try { if (!localStorage.getItem('tp.theme')) document.documentElement.dataset.th
   <a class="tp-btn tp-btn--primary tp-btn--sm" id="starBarBtn" href="builder.html?starred=1">Build a paper from 0 starred</a>
 </div>
 
+<div class="starbar selbar no-print" id="selBar" role="region" aria-label="Selected questions" hidden>
+  <span class="starbar-t" id="selText" aria-live="polite">0 questions selected</span>
+  <button type="button" class="linkbtn" id="selClear">Clear</button>
+  <button type="button" class="tp-btn tp-btn--primary tp-btn--sm" id="selAssign">Assign to student</button>
+</div>
+
 
 <footer class="tp-footer tp-wrap">
   <div class="tp-footer-row">
@@ -251,6 +258,7 @@ try { if (!localStorage.getItem('tp.theme')) document.documentElement.dataset.th
 <script src="js/auth.js"></script>
 <script src="js/paper-render.js"></script>
 <script src="js/render.js"></script>
+<script src="js/students.js"></script>
 <script src="js/library.js"></script>
 <script src="js/site.js"></script>
 
