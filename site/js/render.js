@@ -180,11 +180,31 @@
   // ---- questions as units (all parts of one question) ----
   // A unit is one question, or, for lettered Section II questions, one Set of related lettered parts (column "Set": a, a+b, ...).
   const unitKey = (r) => `${r.s}|${r.y}|${r.sec}|${r.q}` + (r.ls ? `|${r.ls}` : '');
+
+  // Papers are shown by year and a letter ("2024 Paper A"), never by school. The school stays inside the keys, so saved papers,
+  // stars and student folders keep working, but it is never shown.
+  // The letter is the field pl, given by scripts/build-data.mjs in the order each year's papers were added to the workbook.
+  // A row without pl (before the next data sync has run) falls back to alphabetical order within its year.
+  const letterFor = (n) => (n < 26 ? String.fromCharCode(65 + n) : String(n - 25));
+  function paperNames(rows) {
+    const names = new Map(); // "school|year" -> { letter, code: "2024-A", label: "2024 Paper A" }
+    const put = (r, letter) => names.set(`${r.s}|${r.y}`, { letter, code: `${r.y}-${letter}`, label: `${r.y} Paper ${letter}` });
+    for (const r of rows) if (r.pl && !names.has(`${r.s}|${r.y}`)) put(r, r.pl);
+    const byYear = new Map();
+    for (const r of rows) if (!names.has(`${r.s}|${r.y}`)) { if (!byYear.has(r.y)) byYear.set(r.y, new Map()); byYear.get(r.y).set(r.s, r); }
+    for (const [y, schools] of byYear) {
+      const used = new Set([...names].filter(([k]) => k.endsWith(`|${y}`)).map(([, v]) => v.letter));
+      let n = 0;
+      for (const s of [...schools.keys()].sort()) { let L; do { L = letterFor(n++); } while (used.has(L)); used.add(L); put(schools.get(s), L); }
+    }
+    return names;
+  }
   function buildUnits(rows) {
     const map = new Map();
+    const names = paperNames(rows);
     for (const r of rows) {
       const k = unitKey(r);
-      if (!map.has(k)) map.set(k, { key: k, school: r.s, year: r.y, sec: r.sec, q: r.q, set: r.ls || '', parts: [] });
+      if (!map.has(k)) { const n = names.get(`${r.s}|${r.y}`); map.set(k, { key: k, school: r.s, year: r.y, paper: n.letter, pcode: n.code, plabel: n.label, sec: r.sec, q: r.q, set: r.ls || '', parts: [] }); }
       map.get(k).parts.push(r);
     }
     return [...map.values()];

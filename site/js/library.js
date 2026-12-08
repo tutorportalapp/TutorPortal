@@ -10,16 +10,17 @@
   for (const [m, ts] of Object.entries(TP.MODULES)) ts.forEach((t) => (moduleOf[t] = m));
 
   let DIAG = {}, UNITS = [], PAPERS = [], PRO = false;
-  const f = { school: new Set(), year: new Set(), topic: new Set(), level: new Set(), type: new Set(), star: false, text: '', view: 'papers', sort: 'school', page: 0 };
+  // paper = one past paper, chosen with "View its questions" (shown as a chip, not as a filter group). Schools are never shown.
+  const f = { paper: new Set(), year: new Set(), topic: new Set(), level: new Set(), type: new Set(), star: false, text: '', view: 'papers', page: 0 };
   let openKey = null;
   let rank = null; // Map unitKey -> random number while shuffled
   const picked = new Set(); // unit keys ticked to assign to a student (kept while paging and filtering)
   let lastList = [];        // the unlocked questions in the current results
 
   const paperKey = (x) => `${x.school}|${x.year}`;
-  const FILTER_KEYS = ['school', 'year', 'topic', 'level', 'type'];
-  const FILTER_LABEL = { school: 'School', year: 'Year', topic: 'Topic', level: 'Difficulty', type: 'Type' };
-  const valueLabel = (k, v) => (k === 'level' ? TPR.LEVELS[v] : k === 'type' ? (v === 'I' ? 'Multiple choice' : 'Written response') : v);
+  const FILTER_KEYS = ['paper', 'year', 'topic', 'level', 'type'];
+  const FILTER_LABEL = { paper: 'Paper', year: 'Year', topic: 'Topic', level: 'Difficulty', type: 'Type' };
+  const valueLabel = (k, v) => (k === 'level' ? TPR.LEVELS[v] : k === 'type' ? (v === 'I' ? 'Multiple choice' : 'Written response') : k === 'paper' ? ((PAPERS.find((p) => p.key === v) || {}).label || v) : v);
   let focusAfter = null; // data-key of a control to re-focus after a redraw
   let resultCount = 0;
 
@@ -32,12 +33,12 @@
       u.marks = TPR.totalMarks(u);
       u.locked = !!u.parts[0].locked;
       u.modules = new Set(u.topics.map((t) => moduleOf[t]).filter(Boolean));
-      u.search = `${u.school} ${u.year} ${u.topics.join(' ')} ${u.subs.join(' ')} ${u.parts.map((p) => p.x).join(' ')}`.toLowerCase();
+      u.search = `${u.plabel} ${u.topics.join(' ')} ${u.subs.join(' ')} ${u.parts.map((p) => p.x).join(' ')}`.toLowerCase();
     });
     const map = new Map();
     for (const u of UNITS) {
       const k = paperKey(u);
-      if (!map.has(k)) map.set(k, { key: k, school: u.school, year: u.year, units: [], mc: 0, wr: 0, marks: 0, modules: new Set(), levels: new Set(), topics: new Set() });
+      if (!map.has(k)) map.set(k, { key: k, school: u.school, year: u.year, label: u.plabel, letter: u.paper, code: u.pcode, units: [], mc: 0, wr: 0, marks: 0, modules: new Set(), levels: new Set(), topics: new Set() });
       const p = map.get(k);
       p.units.push(u);
       u.sec === 'I' ? p.mc++ : p.wr++;
@@ -54,7 +55,7 @@
   const topicOk = (topics) => none(f.topic) || [...topics].some((t) => f.topic.has(t));
   const text = () => f.text.trim().toLowerCase();
   const unitOk = (u) =>
-    (none(f.school) || f.school.has(u.school)) &&
+    (none(f.paper) || f.paper.has(paperKey(u))) &&
     (none(f.year) || f.year.has(String(u.year))) &&
     topicOk(u.topics) &&
     (none(f.level) || f.level.has(String(u.level))) &&
@@ -62,12 +63,12 @@
     (!f.star || TP.favs.has('question', u.key)) &&
     (!text() || text().split(/\s+/).every((w) => u.search.includes(w)));
   const paperOk = (p) =>
-    (none(f.school) || f.school.has(p.school)) &&
+    (none(f.paper) || f.paper.has(p.key)) &&
     (none(f.year) || f.year.has(String(p.year))) &&
     topicOk(p.topics) &&
     (none(f.level) || [...p.levels].some((l) => f.level.has(String(l)))) &&
     (!f.star || TP.favs.has('paper', p.key)) &&
-    (!text() || `${p.school} ${p.year}`.toLowerCase().includes(text()));
+    (!text() || p.label.toLowerCase().includes(text()));
 
   // Expanding checkbox filters, the same system as the builder's topic groups. Nothing ticked means all.
   const boxes = []; // { key, value, input }
@@ -98,10 +99,8 @@
   function fillFilters() {
     const F = $('filters');
     F.innerHTML = '';
-    const schools = [...new Set(PAPERS.map((p) => p.school))].sort();
     const years = [...new Set(PAPERS.map((p) => p.year))].sort((a, b) => b - a);
     F.append(
-      group('school', 'School', schools.map((s) => [s, s, countBy((u, v) => u.school === v)(s)]), { top: true }),
       group('year', 'Year', years.map((y) => [y, y, countBy((u, v) => u.year === v)(y)]), { top: true }),
       group('level', 'Difficulty', [1, 2, 3, 4, 5].map((d) => [d, TPR.LEVELS[d], countBy((u, v) => u.level === v)(d)]), { top: true }),
       group('type', 'Question type', [['I', 'Multiple choice', countBy((u) => u.sec === 'I')()], ['II', 'Written response', countBy((u) => u.sec === 'II')()]], { top: true, id: 'typeBox' }));
@@ -164,10 +163,10 @@
     const qs = list.reduce((s, p) => s + p.units.length, 0);
     const years = list.map((p) => p.year);
     const range = years.length ? (Math.min(...years) === Math.max(...years) ? String(years[0]) : `${Math.min(...years)}\u2013${Math.max(...years)}`) : '\u2013';
-    $('strip').innerHTML = [['Papers', list.length], ['Questions', qs], ['Schools', new Set(list.map((p) => p.school)).size], ['Years covered', range]]
+    $('strip').classList.add('s3');
+    $('strip').innerHTML = [['Papers', list.length], ['Questions', qs], ['Years covered', range]]
       .map(([l, v]) => `<div class="stat"><span>${l}</span><b>${v}</b></div>`).join('');
     $('shown').textContent = `Showing ${list.length} of ${PAPERS.length} papers`;
-    $('groupBy').value = f.sort;
 
     const T = $('paperTable');
     T.querySelectorAll('tbody').forEach((n) => n.remove());
@@ -175,9 +174,8 @@
     E.replaceChildren();
     T.hidden = !list.length;
     if (!list.length) { E.append(emptyFor('papers')); return; }
-    const byYear = f.sort === 'year';
-    const sorted = list.slice().sort((a, b) => byYear ? b.year - a.year || a.school.localeCompare(b.school) : a.school.localeCompare(b.school) || b.year - a.year);
-    const groupOf = (p) => (byYear ? String(p.year) : p.school);
+    const sorted = list.slice().sort((a, b) => b.year - a.year || a.letter.localeCompare(b.letter, 'en', { numeric: true })); // newest year first, then Paper A, B, ...
+    const groupOf = (p) => String(p.year);
     const groups = [];
     sorted.forEach((p) => { const g = groupOf(p); const last = groups[groups.length - 1]; if (last && last.name === g) last.items.push(p); else groups.push({ name: g, items: [p] }); });
     groups.forEach((g) => {
@@ -186,9 +184,9 @@
       g.items.forEach((p) => {
         const isOpen = openKey === p.key;
         const did = 'detail-' + p.key.replace(/[^A-Za-z0-9]/g, '-');
-        const name = el('button', { class: 'rt', type: 'button', 'aria-expanded': String(isOpen), 'aria-controls': did, 'data-key': p.key, text: `${p.school} ${p.year}` });
+        const name = el('button', { class: 'rt', type: 'button', 'aria-expanded': String(isOpen), 'aria-controls': did, 'data-key': p.key, text: p.label });
         const row = el('tr', { class: 'prow' + (isOpen ? ' open' : '') },
-          el('td', { class: 'c-star' }, starBtn('paper', p.key, `${p.school} ${p.year}`)),
+          el('td', { class: 'c-star' }, starBtn('paper', p.key, p.label)),
           el('td', { class: 'yr', text: String(p.year) }),
           el('th', { scope: 'row', class: 'nm' }, name),
           el('td', { class: 'c', text: `${p.units.length} questions` }),
@@ -202,16 +200,16 @@
           const tags = el('div', { class: 'tags' });
           [...p.modules].sort().forEach((m) => tags.append(el('span', { class: 'badge', text: m })));
           const view = el('button', { class: 'btn', type: 'button', text: 'View its questions' });
-          view.addEventListener('click', () => { f.school = new Set([p.school]); f.year = new Set([String(p.year)]); f.view = 'questions'; f.page = 0; sync(); draw(); window.scrollTo(0, 0); });
+          view.addEventListener('click', () => { f.paper = new Set([p.key]); f.view = 'questions'; f.page = 0; sync(); draw(); window.scrollTo(0, 0); });
           const asg = el('button', { class: 'btn', type: 'button', text: 'Assign this paper' });
-          asg.addEventListener('click', () => assignUnits(`${p.school} ${p.year} Trial`, p.units));
+          asg.addEventListener('click', () => assignUnits(`${p.label} Trial`, p.units));
           tb.append(el('tr', { class: 'drow', id: did }, el('td', { colspan: '6' }, el('div', { class: 'detail' },
             el('div', {},
-              el('div', { class: 't', text: `${p.school} ${p.year} \u00b7 Maths Advanced` }),
+              el('div', { class: 't', text: `${p.label} \u00b7 Maths Advanced` }),
               el('p', { text: `${p.mc} multiple choice \u00b7 ${p.wr} written response \u00b7 ${p.marks} marks` }),
               tags),
             el('div', { class: 'h-acts' }, view, asg,
-              el('a', { class: 'btn primary', href: `builder.html?school=${encodeURIComponent(p.school)}`, text: `Build from ${p.school}` }))))));
+              el('a', { class: 'btn primary', href: `builder.html?paper=${encodeURIComponent(p.code)}`, text: `Build from ${p.label}` }))))));
         }
       });
       T.append(tb);
@@ -221,7 +219,7 @@
   // ---- questions view ----
   function card(u) {
     const kind = u.sec === 'I' ? 'Multiple choice' : 'Written response';
-    const meta = el('div', { class: 'qc-meta' }, document.createTextNode(`${u.school} ${u.year}`),
+    const meta = el('div', { class: 'qc-meta' }, document.createTextNode(u.plabel),
       el('span', { text: ` · ${TPR.partLabel(u)} · ` }), document.createTextNode(kind),
       el('span', { text: ` · ${u.marks} mark${u.marks === 1 ? '' : 's'}` }));
     const dots = el('span', { class: 'dots', title: TPR.LEVELS[u.level] });
@@ -240,13 +238,13 @@
     const art = el('article', { class: 'qcard' + (u.locked ? ' locked' : '') + (picked.has(u.key) ? ' picked' : '') });
     const acts = el('div', { class: 'qc-acts' });
     if (!u.locked) {
-      const cb = el('input', { type: 'checkbox', 'aria-label': `Select ${u.school} ${u.year} ${TPR.partLabel(u)} to assign to a student` });
+      const cb = el('input', { type: 'checkbox', 'aria-label': `Select ${u.plabel} ${TPR.partLabel(u)} to assign to a student` });
       cb.checked = picked.has(u.key);
       cb.addEventListener('click', (e) => { if (!PRO) { e.preventDefault(); TPUI.proPrompt('Assigning questions to students'); } });
       cb.addEventListener('change', () => { cb.checked ? picked.add(u.key) : picked.delete(u.key); art.classList.toggle('picked', cb.checked); updateStarBar(); });
       acts.append(el('label', { class: 'qsel' }, cb, el('span', { text: 'Select' })));
     }
-    acts.append(starBtn('question', u.key, `${u.school} ${u.year} ${TPR.partLabel(u)}`));
+    acts.append(starBtn('question', u.key, `${u.plabel} ${TPR.partLabel(u)}`));
     art.append(el('div', { class: 'qc-head' }, meta, acts), tags, body);
     return art;
   }
@@ -255,7 +253,7 @@
     let list = UNITS.filter(unitOk);
     list.sort((a, b) => (rank
       ? (rank.get(a.key) || 0) - (rank.get(b.key) || 0)
-      : a.school.localeCompare(b.school) || b.year - a.year || (a.sec === b.sec ? 0 : a.sec === 'I' ? -1 : 1) || Number(a.q) - Number(b.q)));
+      : b.year - a.year || a.paper.localeCompare(b.paper, 'en', { numeric: true }) || (a.sec === b.sec ? 0 : a.sec === 'I' ? -1 : 1) || Number(a.q) - Number(b.q)));
     const pages = Math.max(1, Math.ceil(list.length / PAGE));
     f.page = Math.min(f.page, pages - 1);
     resultCount = list.length;
@@ -311,7 +309,6 @@
     $('papersView').hidden = q;
     $('questionsView').hidden = !q;
     $('typeBox').hidden = !q;
-    $('groupWrap').hidden = q;
     $('shuffleWrap').hidden = !q;
     $('resHead').textContent = q ? 'Questions' : 'Papers';
     $('view').querySelectorAll('button').forEach((b) => {
@@ -381,7 +378,6 @@
   function wire() {
     $('starBox').addEventListener('click', () => { if (!PRO) { TPUI.proPrompt('Starring and filtering to your starred questions'); return; } f.star = !f.star; setStarBox(); f.page = 0; draw(); });
     $('q').addEventListener('input', () => { f.text = $('q').value; f.page = 0; draw(); });
-    $('groupBy').addEventListener('change', () => { f.sort = $('groupBy').value; draw(); });
     const tabs = [...$('view').querySelectorAll('button')];
     const pick = (b) => { f.view = b.dataset.v; f.page = 0; draw(); };
     tabs.forEach((b, i) => {
@@ -401,7 +397,7 @@
     $('selClear').addEventListener('click', () => { picked.clear(); draw(); ($('selTools').hidden ? $('q') : $('selAll')).focus(); });
     $('selAssign').addEventListener('click', () => {
       const us = pickedUnits();
-      const from = [...new Set(us.map((u) => `${u.school} ${u.year}`))];
+      const from = [...new Set(us.map((u) => u.plabel))];
       assignUnits(from.length === 1 ? `${from[0]} selected questions` : 'Selected questions', us, () => { picked.clear(); draw(); });
     });
     $('filtersBtn').addEventListener('click', openSheet);

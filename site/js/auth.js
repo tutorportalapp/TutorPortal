@@ -284,14 +284,13 @@
   const fmtResets = (iso) => new Date(iso).toLocaleString('en-AU', { weekday: 'long', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Australia/Sydney' });
   TP.fmtResets = fmtResets;
 
-  // Top-right masthead line, e.g. "10 PAPERS · 640 QUESTIONS · 2 SCHOOLS".
+  // Top-right masthead line, e.g. "10 papers · 640 questions".
   TP.stats = (rows) => {
     const el = document.getElementById('mastStats');
     if (!el) return;
     const papers = new Set(rows.map((r) => r.s + '|' + r.y)).size;
     const units = new Set(rows.map((r) => [r.s, r.y, r.sec, r.q, r.ls || ''].join('|'))).size;
-    const schools = new Set(rows.map((r) => r.s)).size;
-    const base = `${papers} papers · ${units} questions · ${schools} ${schools === 1 ? 'school' : 'schools'}`;
+    const base = `${papers} papers · ${units} questions`;
     el.textContent = base;
     TP.meta().then((m) => { if (m && m.updated) el.textContent = `${base} · Updated ${fmtDate(m.updated)}`; });
   };
@@ -310,7 +309,7 @@
   TP.metaLine = async () => {
     const m = await TP.meta();
     if (!m || !m.papers) return '';
-    return `${m.papers} papers · ${m.questions} questions · ${m.schools} ${m.schools === 1 ? 'school' : 'schools'} · Updated ${fmtDate(m.updated)}`;
+    return `${m.papers} papers · ${m.questions} questions · Updated ${fmtDate(m.updated)}`;
   };
 
   // Name printed on papers: profile display name, else the part of the email before the @. Editable in the builder.

@@ -33,7 +33,7 @@ export function pickFree(rows, previewIds = []) {
     u.parts.forEach((p, i) => {
       // Teaser: enough to list and filter the question, plus the first ten words of its text. No answers, notes or diagrams.
       const words = String(p.x || '').replace(/^Q\d+\.?\s*/i, '').replace(/\s+/g, ' ').trim().split(' ');
-      locked.push({ id: p.id, data: { id: p.id, y: p.y, s: p.s, sec: p.sec, q: p.q, p: p.p, ls: p.ls, m: p.m, g: p.g, t: p.t, mt: p.mt, df: p.df, locked: true,
+      locked.push({ id: p.id, data: { id: p.id, y: p.y, s: p.s, pl: p.pl, sec: p.sec, q: p.q, p: p.p, ls: p.ls, m: p.m, g: p.g, t: p.t, mt: p.mt, df: p.df, locked: true,
         x: i === 0 ? words.slice(0, 10).join(' ') + (words.length > 10 ? ' …' : '') : '' } });
     });
   }

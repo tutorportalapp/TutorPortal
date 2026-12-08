@@ -24,6 +24,21 @@ const list = (v) => str(v).split(';').map((s) => s.trim()).filter(Boolean);
 
 const rows = sheet('Questions');
 const seen = new Set();
+
+// Paper letters. The site never names a school: a paper is shown as its year and a letter, e.g. "2024 Paper A".
+// The letter is the order in which that year's papers first appear in the Questions sheet (first paper A, next B, ...).
+// So new papers must be added at the bottom of the sheet, and the sheet must not be re-sorted, or letters would change.
+const paperLetters = new Map();   // "School|Year" -> letter
+const papersInYear = new Map();   // year -> how many papers so far
+const paperLetter = (school, year) => {
+  const k = `${school}|${year}`;
+  if (!paperLetters.has(k)) {
+    const n = papersInYear.get(year) || 0;
+    papersInYear.set(year, n + 1);
+    paperLetters.set(k, n < 26 ? String.fromCharCode(65 + n) : String(n - 25));
+  }
+  return paperLetters.get(k);
+};
 const questions = rows.map((r, i) => {
   const id = str(r['Question ID']);
   if (!id) throw new Error(`Questions row ${i + 2} has no Question ID`);
@@ -34,6 +49,7 @@ const questions = rows.map((r, i) => {
     id,
     y: Number(r['Year']),
     s: str(r['School']),
+    pl: paperLetter(str(r['School']), Number(r['Year'])),   // paper letter within its year (shown instead of the school)
     sec: str(r['Section']),
     q: Number(r['Question']),
     p: str(r['Part']),

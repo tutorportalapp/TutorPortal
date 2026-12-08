@@ -6,16 +6,16 @@
 <meta name="theme-color" content="#FCFAF6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0C1826" media="(prefers-color-scheme: dark)">
 <title>Mathematics Advanced Question Library | TutorPortal</title>
-<meta name="description" content="Browse Mathematics Advanced trial paper questions by topic, school and year. Star the ones you want and build them into a practice paper.">
+<meta name="description" content="Browse Mathematics Advanced trial paper questions by topic, year and difficulty. Star the ones you want and build them into a practice paper.">
 <link rel="canonical" href="https://tutorportalapp.github.io/TutorPortal/library.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="TutorPortal">
 <meta property="og:title" content="Mathematics Advanced Question Library | TutorPortal">
-<meta property="og:description" content="Browse Mathematics Advanced trial paper questions by topic, school and year. Star the ones you want and build them into a practice paper.">
+<meta property="og:description" content="Browse Mathematics Advanced trial paper questions by topic, year and difficulty. Star the ones you want and build them into a practice paper.">
 <meta property="og:url" content="https://tutorportalapp.github.io/TutorPortal/library.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Mathematics Advanced Question Library | TutorPortal">
-<meta name="twitter:description" content="Browse Mathematics Advanced trial paper questions by topic, school and year. Star the ones you want and build them into a practice paper.">
+<meta name="twitter:description" content="Browse Mathematics Advanced trial paper questions by topic, year and difficulty. Star the ones you want and build them into a practice paper.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap">
@@ -123,14 +123,14 @@ try { if (!localStorage.getItem('tp.theme')) document.documentElement.dataset.th
 
 <section class="tp-wrap app-intro no-print" id="libIntro" aria-labelledby="lib-title">
   <h1 class="tp-h1 tp-h1--md" id="lib-title">Mathematics Advanced question library</h1>
-  <p class="tp-lead">Browse trial paper questions by topic, school and year.</p>
+  <p class="tp-lead">Browse trial paper questions by topic, year and difficulty.</p>
 </section>
 
 <section class="tp-wrap app-gate" id="loggedOut" hidden aria-labelledby="lo-title">
   <div class="tp-banner pal-bold">
     <div class="tp-banner-copy">
       <h2 class="tp-h2 tp-h2--sm" id="lo-title">Log in to browse the library</h2>
-      <p class="tp-lead">The library holds <strong id="loTotal">thousands of past-paper questions</strong> from NSW trial papers, searchable by school, year, topic and difficulty. Star the ones you like and build them into a practice paper.</p>
+      <p class="tp-lead">The library holds <strong id="loTotal">thousands of past-paper questions</strong> from NSW trial papers, searchable by year, topic and difficulty. Star the ones you like and build them into a practice paper.</p>
       <p class="tp-lead">Creating a profile is free and takes a minute.</p>
       <div class="app-actions">
         <a class="tp-btn tp-btn--ink" href="login.html?signup=1&amp;next=library.html">Sign up free</a>
@@ -174,9 +174,6 @@ try { if (!localStorage.getItem('tp.theme')) document.documentElement.dataset.th
       </div>
       <div class="lib-end">
         <button type="button" class="tp-btn tp-btn--secondary tp-btn--sm filters-btn" id="filtersBtn" aria-haspopup="dialog" aria-controls="filterPanel" aria-expanded="false"><svg class="tp-ic tp-ic--sm" aria-hidden="true"><use href="#i-sliders"/></svg>Filters <span class="count" id="filterCount" hidden>0</span></button>
-        <div class="groupby" id="groupWrap"><label for="groupBy">Group by</label>
-          <span class="sel"><select id="groupBy"><option value="school">School</option><option value="year">Year</option></select><svg class="tp-ic tp-ic--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
-        </div>
         <div class="shufflewrap" id="shuffleWrap" hidden>
           <button type="button" class="tp-btn tp-btn--secondary tp-btn--sm" id="shuffle">Shuffle questions</button>
           <button type="button" class="tp-btn tp-btn--secondary tp-btn--sm" id="unshuffle" hidden>Back to paper order</button>

@@ -105,6 +105,7 @@ details.group .inner { display: grid; gap: 2px; overflow: hidden; padding: 2px 0
 @keyframes appPulse { from { opacity: .5; } to { opacity: 1; } }
 
 .statstrip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0 0 20px; }
+.statstrip.s3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .stat { background: var(--sunken); border-radius: var(--r-md); padding: 14px 18px; }
 .stat span { display: block; font: 600 .75rem/1.2 var(--f-sans); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
 .stat b { display: block; margin-top: 4px; font: 500 1.75rem/1.1 var(--f-serif); letter-spacing: -.01em; }
@@ -284,7 +285,8 @@ dialog.asg-dialog { max-width: 560px; max-height: calc(100dvh - 32px); overflow-
 @media (max-width: 640px) {
   .lib-bar .tp-seg { width: 100%; }
   .lib-bar .tp-seg button { flex: 1; }
-  .statstrip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .statstrip, .statstrip.s3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .statstrip.s3 .stat:last-child { grid-column: 1 / -1; }
   .panel { padding: 20px; }
   .panel .tp-seg button { padding: 8px 10px; font-size: .875rem; line-height: 1.2; }
   .tool { padding: 18px; }
