@@ -163,20 +163,16 @@ try { if (!localStorage.getItem('tp.theme')) document.documentElement.dataset.th
 
   <main class="main" id="main">
     <div class="lib-bar no-print">
-      <div class="tp-seg" id="view" role="tablist" aria-label="Library section">
-        <button type="button" role="tab" id="tab-papers" aria-controls="papersView" aria-selected="true" data-v="papers" class="on" tabindex="0">Papers</button>
-        <button type="button" role="tab" id="tab-questions" aria-controls="questionsView" aria-selected="false" data-v="questions" tabindex="-1">Questions</button>
-      </div>
       <div class="lib-search">
-        <label class="sr-only" for="q">Search papers and questions</label>
+        <label class="sr-only" for="q">Search questions</label>
         <svg class="tp-ic tp-ic--sm lib-search-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input type="search" id="q" placeholder="Search papers or topics" autocomplete="off">
+        <input type="search" id="q" placeholder="Search questions or topics" autocomplete="off">
       </div>
       <div class="lib-end">
         <button type="button" class="tp-btn tp-btn--secondary tp-btn--sm filters-btn" id="filtersBtn" aria-haspopup="dialog" aria-controls="filterPanel" aria-expanded="false"><svg class="tp-ic tp-ic--sm" aria-hidden="true"><use href="#i-sliders"/></svg>Filters <span class="count" id="filterCount" hidden>0</span></button>
-        <div class="shufflewrap" id="shuffleWrap" hidden>
+        <div class="shufflewrap" id="shuffleWrap">
           <button type="button" class="tp-btn tp-btn--secondary tp-btn--sm" id="shuffle">Shuffle questions</button>
-          <button type="button" class="tp-btn tp-btn--secondary tp-btn--sm" id="unshuffle" hidden>Back to paper order</button>
+          <button type="button" class="tp-btn tp-btn--secondary tp-btn--sm" id="unshuffle" hidden>Back to original order</button>
         </div>
       </div>
     </div>
@@ -189,29 +185,9 @@ try { if (!localStorage.getItem('tp.theme')) document.documentElement.dataset.th
       <div class="skel-row"></div><div class="skel-row"></div><div class="skel-row"></div><div class="skel-row"></div><div class="skel-row"></div><div class="skel-row"></div>
     </div>
 
-    <h2 class="sr-only" id="resHead">Papers</h2>
+    <h2 class="sr-only" id="resHead">Questions</h2>
 
-    <!-- Papers -->
-    <section id="papersView" role="tabpanel" aria-labelledby="tab-papers" hidden>
-      <div class="statstrip" id="strip"></div>
-      <div class="tablewrap">
-        <table class="idx" id="paperTable">
-          <caption class="sr-only">Past papers. Select a paper's name to see its details.</caption>
-          <thead><tr>
-            <th scope="col" class="c-star"><span class="sr-only">Star</span></th>
-            <th scope="col" class="c-year">Year</th>
-            <th scope="col">Paper</th>
-            <th scope="col" class="c">Questions</th>
-            <th scope="col" class="c">Marks</th>
-            <th scope="col" class="b">Type</th>
-          </tr></thead>
-        </table>
-      </div>
-      <div id="papersEmpty"></div>
-    </section>
-
-    <!-- Questions -->
-    <section id="questionsView" role="tabpanel" aria-labelledby="tab-questions" hidden>
+    <section id="questionsView" aria-labelledby="resHead">
       <div id="qlist"></div>
       <div class="pager" id="pager"></div>
     </section>

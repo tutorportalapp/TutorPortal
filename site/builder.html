@@ -6,16 +6,16 @@
 <meta name="theme-color" content="#FCFAF6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0C1826" media="(prefers-color-scheme: dark)">
 <title>Build a Mathematics Advanced Practice Paper | TutorPortal</title>
-<meta name="description" content="Choose papers, difficulty and topics, then set questions, marks or working time. Build a print-ready paper in seconds.">
+<meta name="description" content="Choose difficulty and topics, then set questions, marks or working time. Build a print-ready paper in seconds.">
 <link rel="canonical" href="https://tutorportalapp.github.io/TutorPortal/builder.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="TutorPortal">
 <meta property="og:title" content="Build a Mathematics Advanced Practice Paper | TutorPortal">
-<meta property="og:description" content="Choose papers, difficulty and topics, then set questions, marks or working time. Build a print-ready paper in seconds.">
+<meta property="og:description" content="Choose difficulty and topics, then set questions, marks or working time. Build a print-ready paper in seconds.">
 <meta property="og:url" content="https://tutorportalapp.github.io/TutorPortal/builder.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Build a Mathematics Advanced Practice Paper | TutorPortal">
-<meta name="twitter:description" content="Choose papers, difficulty and topics, then set questions, marks or working time. Build a print-ready paper in seconds.">
+<meta name="twitter:description" content="Choose difficulty and topics, then set questions, marks or working time. Build a print-ready paper in seconds.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap">
@@ -123,12 +123,11 @@ try { if (!localStorage.getItem('tp.theme')) document.documentElement.dataset.th
 
 <section class="tp-wrap app-intro no-print" id="buildIntro" hidden aria-labelledby="bld-title">
   <h1 class="tp-h1 tp-h1--md" id="bld-title">Build a Practice Paper</h1>
-  <p class="tp-lead" id="availSummary" aria-live="polite">Choose papers, difficulty and topics on the left, then how many questions you want.</p>
+  <p class="tp-lead" id="availSummary" aria-live="polite">Choose difficulty and topics on the left, then how many questions you want.</p>
 </section>
 
 <div class="shell tp-wrap" id="gate-main" hidden>
   <aside class="side no-print">
-    <div id="papers"></div>
     <div id="levels"></div>
     <h2 class="side-h">Topics</h2>
     <p class="hint">Nothing ticked means every topic.</p>
@@ -148,7 +147,7 @@ try { if (!localStorage.getItem('tp.theme')) document.documentElement.dataset.th
       </div>
       <div class="panel" id="previewControls" hidden>
         <h2>Try the builder</h2>
-        <p class="hint">The preview builds a sample paper from <span id="previewCounts">10 multiple choice and 10 written response questions</span>, with Section II ordered from easy to hard. Logging in unlocks every paper, year and topic, and lets you choose the size of your paper and save it to your history.</p>
+        <p class="hint">The preview builds a sample paper from <span id="previewCounts">10 multiple choice and 10 written response questions</span>, with Section II ordered from easy to hard. Logging in unlocks every question and topic, and lets you choose the size of your paper and save it to your history.</p>
       </div>
       <div id="fullControls">
       <div class="panel">

@@ -242,7 +242,7 @@
     const mk = (label, fn, cls) => { const b = h('button', { type: 'button', class: 'btn' + (cls ? ' ' + cls : ''), text: label }); b.addEventListener('click', fn); return b; };
     const give = h('div', { class: 'stu-give' },
       h('a', { class: 'btn primary', href: 'builder.html', text: 'Build a paper' }),
-      h('a', { class: 'btn', href: 'library.html?view=questions', text: 'Choose questions in the Library' }));
+      h('a', { class: 'btn', href: 'library.html', text: 'Choose questions in the Library' }));
     const manage = h('div', { class: 'stu-manage' },
       mk('Rename', () => { renaming = true; render(); $('rnName').focus(); }),
       mk(s.archived ? 'Restore' : 'Archive', async () => {

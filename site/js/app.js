@@ -14,16 +14,13 @@
 
   // ---- selection state ----
   const checked = (sel) => [...document.querySelectorAll(sel)].map((i) => i.value);
-  const selectedPapers = () => checked('#papers input:checked');
   const selectedTopics = () => checked('#topics input.t:checked');
   const selectedLevels = () => checked('#levels input:checked').map(Number);
 
   function eligible() {
-    const papers = new Set(selectedPapers());   // for paper, difficulty and topics, nothing ticked means all
-    const topics = new Set(selectedTopics());
+    const topics = new Set(selectedTopics());   // for difficulty and topics, nothing ticked means all
     const levels = new Set(selectedLevels());
     const ok = (u) =>
-      (papers.size === 0 || papers.has(u.pcode)) &&
       (topics.size === 0 || u.parts.some((p) => (p.t || []).some((t) => topics.has(t)))) &&
       (levels.size === 0 || levels.has(TPR.level(u)));
     let pool = UNITS.filter(ok);
@@ -59,10 +56,7 @@
 
   // ---- sidebar UI ----
   function renderChoose() {
-    // Papers are listed by year and letter ("2024 Paper A"), newest first. Schools are never shown.
-    const papers = [...new Map(UNITS.map((u) => [u.pcode, u])).values()].sort((a, b) => b.year - a.year || a.paper.localeCompare(b.paper, 'en', { numeric: true }));
-    const wanted = new URLSearchParams(location.search).get('paper');
-    // Paper and difficulty use the same expanding groups as the topics and the Library filters.
+    // Difficulty uses the same expanding group as the topics and the Library filters.
     const filterGroup = (box, title, items, preset) => {
       box.innerHTML = '';
       const count = el('small', { text: 'All' });
@@ -85,7 +79,6 @@
       count.textContent = k === 0 ? 'All' : `${k} chosen`;
       if (k) { d.open = true; d.classList.add('is-open'); d.querySelector('summary').setAttribute('aria-expanded', 'true'); }
     };
-    filterGroup($('papers'), 'Paper', papers.map((u) => [u.pcode, u.plabel, UNITS.filter((x) => x.pcode === u.pcode).length]), (v) => !!wanted && wanted === v);
     filterGroup($('levels'), 'Difficulty', [1, 2, 3, 4, 5].map((d) => [d, TPR.LEVELS[d], UNITS.filter((u) => TPR.level(u) === d).length]), () => false);
 
     const topicsBox = $('topics');
