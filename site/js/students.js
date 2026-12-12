@@ -10,7 +10,7 @@
   const configured = TP.configured;
   const uid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random());
   const stamp = () => new Date().toISOString();
-  const LS_S = 'tutorportal.students', LS_A = 'tutorportal.assignments';
+  const LS_S = 'tutorportal.students', LS_A = 'tutorportal.assignments', LS_L = 'tutorportal.lessons'; // LS_L: lessons (js/lessons.js)
   const lsRead = (k) => { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch { return []; } };
   const lsWrite = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
   const db = async () => { const c = await TP.client(); if (!c) throw new Error('Not connected'); return c; };
@@ -50,9 +50,15 @@
       const { error } = await c.from('students').update(p).eq('id', id);
       if (error) throw error;
     },
-    // Deleting a student also deletes their assignments (the database does this itself when connected).
+    // Deleting a student also deletes their assignments, takes them out of their lessons, and deletes any lesson left with nobody in it
+    // (the database does all of this itself when connected).
     async remove(id) {
-      if (!configured) { lsWrite(LS_S, lsRead(LS_S).filter((r) => r.id !== id)); lsWrite(LS_A, lsRead(LS_A).filter((r) => r.student_id !== id)); return; }
+      if (!configured) {
+        lsWrite(LS_S, lsRead(LS_S).filter((r) => r.id !== id));
+        lsWrite(LS_A, lsRead(LS_A).filter((r) => r.student_id !== id));
+        lsWrite(LS_L, lsRead(LS_L).map((l) => ({ ...l, student_ids: (l.student_ids || []).filter((x) => x !== id) })).filter((l) => l.student_ids.length));
+        return;
+      }
       const c = await db();
       const { error } = await c.from('students').delete().eq('id', id);
       if (error) throw error;
@@ -128,8 +134,8 @@
   const nameKey = (n) => clean(n, 40).toLowerCase();
   const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 
-  // Toast with an action button ("Undo").
-  function toastAction(message, label, onClick) {
+  // Toast with an action button ("Undo"), and optionally a second one: toastAction(message, label, onClick, { label, onClick }).
+  function toastAction(message, label, onClick, second) {
     let box = document.getElementById('toasts');
     if (!box) {
       box = document.createElement('div');
@@ -147,6 +153,11 @@
     let done = false;
     const gone = () => { t.classList.add('out'); setTimeout(() => t.remove(), 300); };
     b.addEventListener('click', () => { if (done) return; done = true; gone(); onClick(); });
+    if (second) {
+      const b2 = document.createElement('button'); b2.type = 'button'; b2.className = 'toast-btn'; b2.textContent = second.label;
+      t.append(b2);
+      b2.addEventListener('click', () => { if (done) return; done = true; gone(); second.onClick(); });
+    }
     setTimeout(() => { if (!done) gone(); }, 8000);
     // toasts are normally click-through; this one has a button
     t.style.pointerEvents = 'auto';

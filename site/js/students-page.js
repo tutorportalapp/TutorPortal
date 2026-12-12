@@ -1,5 +1,7 @@
 // Students page: your students, and one folder per student holding every paper or set of questions assigned to them.
-// Needs js/auth.js, js/ui.js and js/students.js. Pro accounts only.
+// Recent papers (from History) sit above the list: drag one onto a student, or use its Assign button.
+// The lessons calendar (js/calendar.js) sits to the right of the list and follows the open student's folder.
+// Needs js/auth.js, js/ui.js, js/students.js, js/drag.js, js/lessons.js and js/calendar.js. Pro accounts only.
 (() => {
   const $ = (id) => document.getElementById(id);
   const { dateFmt, dueFmt, isOverdue, full, plural, nameKey, clean, toastAction } = TPAssign;
@@ -12,7 +14,7 @@
   const fmt = (n) => String(Math.round(Number(n) * 100) / 100);
   const LABEL = { assigned: 'Assigned', completed: 'Completed', marked: 'Marked' };
 
-  let students = [], asgs = [];
+  let students = [], asgs = [], recent = []; // recent: the newest saved papers from History
   let tab = 'active';   // list view: active | archived
   let find = '';        // list view: search text
   let filt = 'all';     // folder view: all | assigned | completed | marked
@@ -60,7 +62,7 @@
     const flags = h('span', { class: 'stu-flags' });
     if (S.avg != null) flags.append(h('span', { class: 'stbadge st-avg', text: `Average ${S.avg}%` }));
     if (S.overdue.length) flags.append(h('span', { class: 'stbadge st-over', text: `${S.overdue.length} overdue` }));
-    const a = h('a', { class: 'stu-row', href: `students.html?s=${encodeURIComponent(s.id)}` },
+    const a = h('a', { class: 'stu-row', href: `students.html?s=${encodeURIComponent(s.id)}`, 'data-sid': s.archived ? null : s.id, 'data-name': s.name },
       h('span', { class: 'stu-id' },
         h('span', { class: 'stu-name', text: s.name }),
         s.label ? h('span', { class: 'stu-label', text: s.label }) : null),
@@ -84,6 +86,120 @@
     if (!pool.length) box.replaceChildren(TPUI.empty(tab === 'archived' ? 'No archived students' : 'Add your first student', tab === 'archived' ? 'Students you archive appear here.' : 'Each student gets a folder holding every paper you assign to them. You can also add a student while you are assigning a paper.'));
     else if (!shown.length) box.replaceChildren(TPUI.empty('No students match that search', 'Try a different name or clear the search.'));
     else box.replaceChildren(...shown.map(stuRow));
+  }
+
+  // ---------------------------------------------------------------- recent papers
+  const RECENT = 8;
+  const paperName = (p) => p.title || 'Untitled paper';
+  const clip = (t, n = 36) => (t.length > n ? t.slice(0, n - 1) + '…' : t);
+  const nPaperQ = (p) => ((p.settings || {}).mc || []).length + ((p.settings || {}).wr || []).length;
+  const holders = (p) => [...new Map(asgs.filter((a) => a.paper_id === p.id).map((a) => [a.student_id, students.find((x) => x.id === a.student_id)]).filter(([, st]) => st)).values()];
+  const GRIP = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg>';
+
+  // Gives one saved paper to one student at once. The toast offers Undo and a due date.
+  async function giveRecent(p, s) {
+    if (asgs.some((a) => a.student_id === s.id && a.paper_id === p.id)) { TPUI.toast(`${s.name} already has “${clip(paperName(p))}”.`); return; }
+    let made;
+    try {
+      [made] = await TP.assignments.add([{ student_id: s.id, paper_id: p.id, title: paperName(p), settings: p.settings, question_ids: p.question_ids || [], score_total: null }]);
+    } catch { TPUI.toast('Could not assign that. Please try again.'); return; }
+    asgs = [made, ...asgs]; sortAsg(); render();
+    toastAction(`Assigned to ${s.name}`, 'Undo', async () => {
+      try { await TP.assignments.remove([made.id]); asgs = asgs.filter((x) => x.id !== made.id); render(); } catch { TPUI.toast('Could not undo that.'); }
+    }, { label: 'Add due date', onClick: () => dueDialog(made.id, s) });
+  }
+
+  // A small dialog for the due date and note of one assignment (from the toast after a drop)
+  function dueDialog(id, s) {
+    const a = asgs.find((x) => x.id === id);
+    if (!a) return;
+    const dlg = h('dialog', { class: 'tp-dialog asg-dialog', 'aria-labelledby': 'dd-h' });
+    const due = h('input', { type: 'date', id: 'dd-due', min: TPAssign.todayIso(), value: a.due_on || '' });
+    const note = h('textarea', { id: 'dd-note', rows: '2', maxlength: '500', placeholder: 'For example: redo question 4 first' });
+    note.value = a.note || '';
+    const msg = h('p', { class: 'msg asg-msg', role: 'alert' });
+    const save = h('button', { type: 'button', class: 'btn primary', text: 'Save' });
+    const cancel = h('button', { type: 'button', class: 'btn', text: 'Cancel' });
+    dlg.append(
+      h('h2', { id: 'dd-h', text: 'Due date and note' }),
+      h('p', { class: 'asg-sum' }, h('strong', { text: a.title }), ` · for ${s.name}`),
+      h('div', { class: 'tp-field' }, h('label', { for: 'dd-due', text: 'Due date (optional)' }), due),
+      h('div', { class: 'tp-field' }, h('label', { for: 'dd-note', text: 'Note for yourself (optional)' }), note),
+      msg,
+      h('div', { class: 'tp-dialog-acts' }, save, cancel));
+    cancel.addEventListener('click', () => dlg.close());
+    dlg.addEventListener('close', () => dlg.remove());
+    save.addEventListener('click', async () => {
+      const patch = { due_on: due.value || null, note: clean(note.value, 500) || null };
+      save.disabled = true;
+      try { await TP.assignments.update(a.id, patch); } catch { msg.textContent = 'Could not save that. Please try again.'; save.disabled = false; return; }
+      Object.assign(a, patch);
+      dlg.close(); render();
+      TPUI.toast('Saved');
+    });
+    document.body.append(dlg);
+    dlg.showModal();
+    due.focus();
+  }
+
+  // The row of recent papers. In the list each card can be dragged onto a student; in a folder (s given) each has an "Assign to" button for that student.
+  function recentStrip(s) {
+    if (!recent.length) return null;
+    const sec = h('section', { class: 'rp' + (s ? ' rp--folder' : ''), 'aria-labelledby': 'rpH' });
+    sec.append(
+      h('div', { class: 'h-head' }, h('h2', { class: 'h-h', id: 'rpH', text: 'Recent papers' }), h('a', { class: 'rp-all', href: 'history.html', text: 'All papers in History' })),
+      h('p', { class: 'rp-hint', text: s ? `Give one of your latest papers to ${s.name} with one press.` : 'Drag a paper onto a student, or choose Assign to on the paper.' }));
+    const row = h('ul', { class: 'rp-row', role: 'list' });
+    recent.forEach((p) => {
+      const n = nPaperQ(p);
+      const has = holders(p);
+      const names = has.slice(0, 3).map((x) => x.name).join(', ') + (has.length > 3 ? ` and ${has.length - 3} more` : '');
+      const grip = h('span', { class: 'rp-grip', 'aria-hidden': 'true' });
+      grip.innerHTML = GRIP;
+      const card = h('li', { class: 'rp-card' + (s ? ' rp-card--give' : ''), 'data-paper': p.id });
+      if (!s) card.append(grip);
+      card.append(
+        h('p', { class: 'rp-name', text: paperName(p) }),
+        h('p', { class: 'rp-meta', text: `${plural(n, 'question')} · ${dateFmt(p.updated_at || p.created_at)}` }),
+        h('p', { class: 'rp-who', text: has.length ? `Given to ${names}` : 'Not given to anyone yet' }));
+      if (s) {
+        if (has.some((x) => x.id === s.id)) card.append(h('span', { class: 'rp-done', text: `${s.name} has this` }));
+        else {
+          const b = h('button', { type: 'button', class: 'btn', text: `Assign to ${s.name}` });
+          b.setAttribute('aria-label', `Assign “${paperName(p)}” to ${s.name}`);
+          b.addEventListener('click', () => giveRecent(p, s));
+          card.append(b);
+        }
+      } else {
+        const b = h('button', { type: 'button', class: 'btn', text: 'Assign to…' });
+        b.setAttribute('aria-label', `Assign “${paperName(p)}” to students`);
+        b.addEventListener('click', () => TPAssign.open({
+          title: paperName(p),
+          summary: plural(n, 'question'),
+          payload: { paper_id: p.id, settings: p.settings, question_ids: p.question_ids || [], score_total: null },
+          onDone: (made) => { asgs = [...made, ...asgs]; sortAsg(); render(); },
+        }));
+        card.append(b);
+        TPDrag.attach(card, {
+          data: p, handle: grip, targets: '.stu-row[data-sid]',
+          label: () => `${clip(paperName(p), 30)} · ${plural(n, 'question')}`,
+          describe: (t) => `Over ${t.dataset.name}. Release to assign.`,
+          onDrop: (t, paper) => { const st = students.find((x) => x.id === t.dataset.sid); if (st) giveRecent(paper, st); },
+        });
+      }
+      row.append(card);
+    });
+    sec.append(row);
+    return sec;
+  }
+  function drawRecent() {
+    const box = $('listRecent');
+    const keep = box.querySelector('.rp-row');
+    const x = keep ? keep.scrollLeft : 0;
+    const strip = recentStrip(null);
+    box.replaceChildren(...(strip ? [strip] : []));
+    const row = box.querySelector('.rp-row');
+    if (row) row.scrollLeft = x;
   }
 
   // adding a student; the same duplicate rule as the Assign dialog
@@ -254,12 +370,15 @@
       }),
       mk('Delete', () => {
         const n = by(s.id).length;
+        const nl = TPCal.soleLessons(s.id).length; // lessons with only this student in them; shared lessons stay
+        const base = n ? `This also deletes the ${plural(n, 'paper')} assigned to them, and your notes` : 'This also deletes your notes about them';
         TPUI.dialog({
           title: `Delete ${s.name}?`,
-          text: `${n ? `This also deletes the ${plural(n, 'paper')} assigned to them, and your notes.` : 'This also deletes your notes about them.'} It cannot be undone. To keep the records, archive the student instead.`,
+          text: `${base}${nl ? `, and the ${plural(nl, 'lesson')} that only they are in. Lessons shared with other students stay` : ''}. It cannot be undone. To keep the records, archive the student instead.`,
           primary: { label: 'Delete student', onClick: async () => {
             try { await TP.students.remove(s.id); } catch { TPUI.toast('Could not delete. Please try again.'); return; }
             students = students.filter((x) => x.id !== s.id); asgs = asgs.filter((a) => a.student_id !== s.id);
+            TPCal.dropStudent(s.id);
             go(null);
             TPUI.toast(`Deleted ${s.name}`);
           } },
@@ -278,6 +397,9 @@
     root.append(folderTools(s));
     const tile = (l, v) => h('div', { class: 'stat' }, h('span', { text: l }), h('b', { text: v }));
     root.append(h('div', { class: 'statstrip' }, tile('Assigned', String(S.assigned.length)), tile('Completed', String(S.completed.length)), tile('Marked', String(S.marked.length)), tile('Average score', S.avg == null ? '–' : `${S.avg}%`)));
+    root.append(TPCal.folderSection(s));
+    const strip = recentStrip(s);
+    if (strip) root.append(strip);
 
     const sec = h('section', { class: 'stu-sec', 'aria-labelledby': 'papersH' });
     const counts = { all: list.length, assigned: S.assigned.length, completed: S.completed.length, marked: S.marked.length };
@@ -314,11 +436,20 @@
       h('div', { class: 'tp-field' }, h('label', { class: 'sr-only', for: 'stuNotes', text: `Notes about ${s.name}` }), ta)));
   }
 
+  // A lesson changed (or the lessons arrived): redraw only the folder's Lessons section, so anything being typed elsewhere on the page is left alone
+  function refreshLessons() {
+    const id = sid();
+    const s = id ? students.find((x) => x.id === id) : null;
+    const cur = document.querySelector('#folder .stu-lessons');
+    if (cur && s) cur.replaceWith(TPCal.folderSection(s));
+  }
+
   // ---------------------------------------------------------------- page
   function render(focusId, kind) {
     const id = sid();
     const s = id ? students.find((x) => x.id === id) : null;
     const folder = !!id;
+    TPCal.setScope(s ? s.id : null); // the calendar shows only the open student's lessons
     $('listView').hidden = folder;
     $('folderView').hidden = !folder;
     if (!folder) {
@@ -328,6 +459,7 @@
       $('stuLead').textContent = 'Each student has a folder holding every paper and set of questions you assign to them.';
       document.title = 'Students | TutorPortal';
       drawList();
+      drawRecent();
       return;
     }
     $('stuEyebrow').replaceChildren(link(h('a', { href: 'students.html', text: '← All students' }), null));
@@ -356,7 +488,9 @@
       sortAsg();
     } catch { $('loadMsg').textContent = 'Could not load your students. Please refresh the page.'; return; }
     $('loadMsg').textContent = '';
+    try { recent = (await TP.papers.list()).slice(0, RECENT); } catch { recent = []; } // the strip is a shortcut; the page works without it
     render();
+    TPCal.load(); // lessons load after the students are on screen; the calendar and the folder's Lessons section draw themselves when they arrive
   }
 
   $('addForm').addEventListener('submit', addStudent);
@@ -370,7 +504,12 @@
 
   TP.requireLogin().then(() => TP.plan()).then((pl) => {
     $('gate-main').hidden = false;
-    if (pl.pro) { $('stuBody').hidden = false; load(); return; }
+    if (pl.pro) {
+      $('stuBody').hidden = false;
+      TPCal.mount($('calendar'), { students: () => students, onChange: refreshLessons });
+      load();
+      return;
+    }
     const g = $('proGate');
     g.hidden = false;
     g.replaceChildren(TPUI.empty('Students are a Pro feature',

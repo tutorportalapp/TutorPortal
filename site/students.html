@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#FCFAF6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0C1826" media="(prefers-color-scheme: dark)">
 <title>Students | TutorPortal</title>
-<meta name="description" content="Your students, and the practice papers you have assigned to each of them.">
+<meta name="description" content="Your students, the practice papers you have assigned to each of them, and your lessons.">
 <meta name="robots" content="noindex, follow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="css/components.css">
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/students.css">
+<link rel="stylesheet" href="css/calendar.css">
 <script src="js/ui.js"></script>
 <script>
 // First visit with no saved choice: follow the device (light unless the device is set to dark). The switch in the header still saves a choice for every page.
@@ -130,8 +131,11 @@ try { if (!localStorage.getItem('tp.theme')) document.documentElement.dataset.th
   <div id="stuBody" hidden>
     <p class="msg" id="loadMsg" role="status" aria-live="polite">Loading your students&hellip;</p>
 
+    <div class="stu-cols">
+    <div class="stu-main">
     <!-- the list -->
     <section id="listView" aria-label="Your students">
+      <div id="listRecent"></div>
       <form class="stu-add" id="addForm" autocomplete="off" novalidate>
         <div class="tp-field">
           <label for="newName">First name</label>
@@ -162,6 +166,11 @@ try { if (!localStorage.getItem('tp.theme')) document.documentElement.dataset.th
     <section id="folderView" aria-label="Student folder" hidden>
       <div id="folder"></div>
     </section>
+    </div>
+
+    <!-- lessons calendar -->
+    <aside class="stu-cal" id="calendar" aria-label="Lessons calendar"></aside>
+    </div>
   </div>
 </main>
 
@@ -190,6 +199,9 @@ try { if (!localStorage.getItem('tp.theme')) document.documentElement.dataset.th
 <script src="js/config.js"></script>
 <script src="js/auth.js"></script>
 <script src="js/students.js"></script>
+<script src="js/drag.js"></script>
+<script src="js/lessons.js"></script>
+<script src="js/calendar.js"></script>
 <script src="js/students-page.js"></script>
 <script src="js/site.js"></script>
 
