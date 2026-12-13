@@ -16,6 +16,10 @@ body.no-scroll { overflow: hidden; }
 .shell.solo .side { display: none; }
 .shell.solo .main { max-width: 960px; }
 .main { min-width: 0; }
+/* The Builder hides its page title once a paper is open (the preview, or a paper opened from a student's folder).
+   Without it the filters and the paper settings touched the menu bar, so keep the same gap the title would give.
+   Screen only: the printed paper must not move. */
+@media screen { .app-intro[hidden] ~ .shell { margin-top: 28px; } }
 .app-note { padding-bottom: 16px; }
 .app-note .tp-notice { margin: 0; }
 

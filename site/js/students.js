@@ -27,11 +27,15 @@
       return data;
     },
     async get(id) { return (await students.list()).find((s) => s.id === id) || null; },
-    async add({ name, label }) {
+    // subject (for example "Mathematics Advanced") is optional. It is only sent when there is one, so adding a student still works
+    // on a database that has not had supabase/student-subject.sql run yet.
+    async add({ name, label, subject }) {
       const rec = { name: clean(name, 40), label: clean(label, 24) || null };
+      const sub = clean(subject, 40);
+      if (sub) rec.subject = sub;
       if (!rec.name) throw new Error('Enter a name.');
       if (!configured) {
-        const r = { id: uid(), notes: null, archived: false, created_at: stamp(), updated_at: stamp(), ...rec };
+        const r = { id: uid(), notes: null, archived: false, subject: null, created_at: stamp(), updated_at: stamp(), ...rec };
         lsWrite(LS_S, [r, ...lsRead(LS_S)]);
         return r;
       }
@@ -44,6 +48,7 @@
       const p = { ...patch, updated_at: stamp() };
       if ('name' in p) p.name = clean(p.name, 40);
       if ('label' in p) p.label = clean(p.label, 24) || null;
+      if ('subject' in p) p.subject = clean(p.subject, 40) || null;
       if ('notes' in p) p.notes = String(p.notes == null ? '' : p.notes).trim().slice(0, 2000) || null; // keeps line breaks
       if (!configured) { lsWrite(LS_S, lsRead(LS_S).map((r) => (r.id === id ? { ...r, ...p } : r))); return; }
       const c = await db();

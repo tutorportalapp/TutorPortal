@@ -116,9 +116,9 @@ try { if (!localStorage.getItem('tp.theme')) document.documentElement.dataset.th
 
 <main class="tp-wrap stu" id="gate-main" hidden aria-labelledby="stu-title">
   <header class="app-intro">
-    <p class="tp-eyebrow" id="stuEyebrow">Students</p>
+    <p class="tp-eyebrow" id="stuEyebrow" hidden></p>
     <h1 class="tp-h1 tp-h1--md" id="stu-title" tabindex="-1">Your students</h1>
-    <p class="tp-lead" id="stuLead">Each student has a folder holding every paper and set of questions you assign to them.</p>
+    <p class="tp-lead" id="stuLead" hidden></p>
   </header>
 
   <div class="stu-gate">
@@ -135,20 +135,6 @@ try { if (!localStorage.getItem('tp.theme')) document.documentElement.dataset.th
     <div class="stu-main">
     <!-- the list -->
     <section id="listView" aria-label="Your students">
-      <div id="listRecent"></div>
-      <form class="stu-add" id="addForm" autocomplete="off" novalidate>
-        <div class="tp-field">
-          <label for="newName">First name</label>
-          <input type="text" id="newName" maxlength="40" placeholder="Mia">
-        </div>
-        <div class="tp-field">
-          <label for="newLabel">Year or class (optional)</label>
-          <input type="text" id="newLabel" maxlength="24" placeholder="Year 12">
-        </div>
-        <button type="submit" class="tp-btn tp-btn--primary" id="addBtn">Add student</button>
-      </form>
-      <p class="msg" id="addMsg" role="status" aria-live="polite"></p>
-
       <div class="stu-bar">
         <div class="tp-seg" id="stuTabs" role="group" aria-label="Show students" hidden>
           <button type="button" data-t="active" aria-pressed="true">Active <small id="nActive">0</small></button>
@@ -158,8 +144,10 @@ try { if (!localStorage.getItem('tp.theme')) document.documentElement.dataset.th
           <label class="sr-only" for="stuFind">Search your students</label>
           <input type="search" id="stuFind" placeholder="Search your students" autocomplete="off">
         </div>
+        <button type="button" class="tp-btn tp-btn--primary stu-new" id="addStuBtn">Add student</button>
       </div>
       <div id="stuList" class="stu-list"></div>
+      <div id="listRecent"></div>
     </section>
 
     <!-- one student's folder -->

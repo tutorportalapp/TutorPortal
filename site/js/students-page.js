@@ -1,5 +1,6 @@
 // Students page: your students, and one folder per student holding every paper or set of questions assigned to them.
-// Recent papers (from History) sit above the list: drag one onto a student, or use its Assign button.
+// "Add student" (above the list) opens a dialog for name, year and subject. Recent papers (from History) sit below the list:
+// drag one onto a student, or use its Assign button.
 // The lessons calendar (js/calendar.js) sits to the right of the list and follows the open student's folder.
 // Needs js/auth.js, js/ui.js, js/students.js, js/drag.js, js/lessons.js and js/calendar.js. Pro accounts only.
 (() => {
@@ -59,15 +60,15 @@
     const total = S.assigned.length + S.completed.length + S.marked.length;
     const meta = !total ? 'No papers assigned yet'
       : [plural(total, 'paper'), S.assigned.length && `${S.assigned.length} assigned`, S.completed.length && `${S.completed.length} completed`, S.marked.length && `${S.marked.length} marked`].filter(Boolean).join(' · ');
+    // the papers summary sits at the right of the row; the average score is on the student's folder, not here
     const flags = h('span', { class: 'stu-flags' });
-    if (S.avg != null) flags.append(h('span', { class: 'stbadge st-avg', text: `Average ${S.avg}%` }));
     if (S.overdue.length) flags.append(h('span', { class: 'stbadge st-over', text: `${S.overdue.length} overdue` }));
     const a = h('a', { class: 'stu-row', href: `students.html?s=${encodeURIComponent(s.id)}`, 'data-sid': s.archived ? null : s.id, 'data-name': s.name },
       h('span', { class: 'stu-id' },
         h('span', { class: 'stu-name', text: s.name }),
-        s.label ? h('span', { class: 'stu-label', text: s.label }) : null),
-      h('span', { class: 'stu-meta', text: meta }),
-      flags);
+        s.label ? h('span', { class: 'stu-label', text: s.label }) : null,
+        s.subject ? h('span', { class: 'stu-sub', text: s.subject }) : null),
+      h('span', { class: 'stu-end' }, flags, h('span', { class: 'stu-meta', text: meta })));
     a.insertAdjacentHTML('beforeend', '<svg class="stu-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>');
     return link(a, s.id);
   }
@@ -83,7 +84,7 @@
     const q = nameKey(find);
     const shown = pool.filter((s) => !q || nameKey(full(s)).includes(q));
     const box = $('stuList');
-    if (!pool.length) box.replaceChildren(TPUI.empty(tab === 'archived' ? 'No archived students' : 'Add your first student', tab === 'archived' ? 'Students you archive appear here.' : 'Each student gets a folder holding every paper you assign to them. You can also add a student while you are assigning a paper.'));
+    if (!pool.length) box.replaceChildren(TPUI.empty(tab === 'archived' ? 'No archived students' : 'Add your first student', tab === 'archived' ? 'Students you archive appear here.' : 'Choose Add student to start. Each student gets a folder holding every paper you assign to them. You can also add a student while you are assigning a paper.'));
     else if (!shown.length) box.replaceChildren(TPUI.empty('No students match that search', 'Try a different name or clear the search.'));
     else box.replaceChildren(...shown.map(stuRow));
   }
@@ -148,7 +149,7 @@
     const sec = h('section', { class: 'rp' + (s ? ' rp--folder' : ''), 'aria-labelledby': 'rpH' });
     sec.append(
       h('div', { class: 'h-head' }, h('h2', { class: 'h-h', id: 'rpH', text: 'Recent papers' }), h('a', { class: 'rp-all', href: 'history.html', text: 'All papers in History' })),
-      h('p', { class: 'rp-hint', text: s ? `Give one of your latest papers to ${s.name} with one press.` : 'Drag a paper onto a student, or choose Assign to on the paper.' }));
+      h('p', { class: 'rp-hint', text: s ? `Give one of your latest papers to ${s.name} with one press.` : 'Drag a paper onto a student in the list above, or choose Assign to on the paper.' }));
     const row = h('ul', { class: 'rp-row', role: 'list' });
     recent.forEach((p) => {
       const n = nPaperQ(p);
@@ -202,26 +203,51 @@
     if (row) row.scrollLeft = x;
   }
 
-  // adding a student; the same duplicate rule as the Assign dialog
-  async function addStudent(e) {
-    e.preventDefault();
-    const name = clean($('newName').value, 40), label = clean($('newLabel').value, 24), msg = $('addMsg');
-    msg.textContent = '';
-    if (!name) { msg.textContent = 'Enter a first name.'; $('newName').focus(); return; }
-    const dup = students.find((s) => nameKey(s.name) === nameKey(name) && nameKey(s.label || '') === nameKey(label));
-    if (dup) { msg.textContent = `You already have ${full(dup)}. Give this student a different year or class, or open their folder.`; return; }
-    const same = students.find((s) => nameKey(s.name) === nameKey(name));
-    $('addBtn').disabled = true;
-    try {
-      const s = await TP.students.add({ name, label });
-      students = [s, ...students];
-      $('newName').value = ''; $('newLabel').value = '';
-      tab = 'active';
+  // Adding a student: a dialog like the lesson one. Name is needed; year and subject are optional.
+  // The same duplicate rule as the Assign dialog: the same name with the same year is refused.
+  const YEARS = ['Year 7', 'Year 8', 'Year 9', 'Year 10', 'Year 11', 'Year 12'];
+  const SUBJECTS = ['Mathematics Advanced', 'Mathematics Extension 1', 'Mathematics Extension 2', 'Mathematics Standard'];
+  const options = (id, list) => h('datalist', { id }, ...list.map((v) => h('option', { value: v })));
+  function addStudentDialog() {
+    const opener = document.activeElement;
+    const dlg = h('dialog', { class: 'tp-dialog asg-dialog stu-dialog', 'aria-labelledby': 'ns-h' });
+    const nameIn = h('input', { type: 'text', id: 'ns-name', maxlength: '40', autocomplete: 'off', placeholder: 'For example: Mia' });
+    const yearIn = h('input', { type: 'text', id: 'ns-year', maxlength: '24', autocomplete: 'off', list: 'ns-years', placeholder: 'Year 12' });
+    const subjIn = h('input', { type: 'text', id: 'ns-subject', maxlength: '40', autocomplete: 'off', list: 'ns-subjects', placeholder: 'Mathematics Advanced' });
+    const msg = h('p', { class: 'msg asg-msg', role: 'alert' });
+    const save = h('button', { type: 'submit', class: 'btn primary', text: 'Add student' });
+    const close = h('button', { type: 'button', class: 'btn', text: 'Close' });
+    close.addEventListener('click', () => dlg.close());
+    const form = h('form', { novalidate: true, autocomplete: 'off' },
+      h('div', { class: 'tp-field' }, h('label', { for: 'ns-name', text: 'Student name' }), nameIn, h('p', { class: 'msg ns-hint', text: 'First name only.' })),
+      h('div', { class: 'stu-two' },
+        h('div', { class: 'tp-field' }, h('label', { for: 'ns-year', text: 'Student year (optional)' }), yearIn),
+        h('div', { class: 'tp-field' }, h('label', { for: 'ns-subject', text: 'Subject (optional)' }), subjIn)),
+      options('ns-years', YEARS), options('ns-subjects', SUBJECTS),
+      msg,
+      h('div', { class: 'tp-dialog-acts' }, save, close));
+    dlg.append(h('h2', { id: 'ns-h', text: 'Add a student' }), form);
+    dlg.addEventListener('close', () => { dlg.remove(); if (opener && document.contains(opener)) opener.focus(); });
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      msg.textContent = '';
+      const name = clean(nameIn.value, 40), label = clean(yearIn.value, 24), subject = clean(subjIn.value, 40);
+      if (!name) { msg.textContent = 'Enter the student’s first name.'; nameIn.focus(); return; }
+      const dup = students.find((x) => nameKey(x.name) === nameKey(name) && nameKey(x.label || '') === nameKey(label));
+      if (dup) { msg.textContent = `You already have ${full(dup)}. Give this student a different year, or open their folder.`; return; }
+      const same = students.find((x) => nameKey(x.name) === nameKey(name));
+      save.disabled = true;
+      let made;
+      try { made = await TP.students.add({ name, label, subject }); } catch { msg.textContent = 'Could not add that student. Please try again.'; save.disabled = false; return; }
+      students = [made, ...students];
+      tab = 'active'; find = ''; $('stuFind').value = '';
       drawList();
-      msg.textContent = same ? `Added ${full(s)}. You also have ${full(same)}.` : `Added ${full(s)}.`;
-    } catch { msg.textContent = 'Could not add that student. Please try again.'; }
-    $('addBtn').disabled = false;
-    $('newName').focus();
+      dlg.close();
+      TPUI.toast(same ? `Added ${full(made)}. You also have ${full(same)}.` : `Added ${full(made)}.`);
+    });
+    document.body.append(dlg);
+    dlg.showModal();
+    nameIn.focus();
   }
 
   // ---------------------------------------------------------------- one student's folder
@@ -335,22 +361,27 @@
     const box = h('div', { class: 'stu-tools' });
     if (renaming) {
       const nm = h('input', { type: 'text', id: 'rnName', maxlength: '40', value: s.name });
-      const lb = h('input', { type: 'text', id: 'rnLabel', maxlength: '24', value: s.label || '', placeholder: 'e.g. Year 12' });
+      const lb = h('input', { type: 'text', id: 'rnLabel', maxlength: '24', value: s.label || '', placeholder: 'e.g. Year 12', list: 'ns-years' });
+      const sb = h('input', { type: 'text', id: 'rnSubject', maxlength: '40', value: s.subject || '', placeholder: 'e.g. Mathematics Advanced', list: 'ns-subjects' });
       const msg = h('p', { class: 'msg', role: 'alert' });
       const f = h('form', { class: 'stu-add stu-rename', novalidate: true },
         h('div', { class: 'tp-field' }, h('label', { for: 'rnName', text: 'First name' }), nm),
         h('div', { class: 'tp-field' }, h('label', { for: 'rnLabel', text: 'Year or class (optional)' }), lb),
+        h('div', { class: 'tp-field' }, h('label', { for: 'rnSubject', text: 'Subject (optional)' }), sb),
+        options('ns-years', YEARS), options('ns-subjects', SUBJECTS),
         h('button', { type: 'submit', class: 'btn primary', text: 'Save' }),
         h('button', { type: 'button', class: 'btn', text: 'Cancel' }));
       f.querySelector('button[type=button]').addEventListener('click', () => { renaming = false; render(); });
       f.addEventListener('submit', async (e) => {
         e.preventDefault();
-        const name = clean(nm.value, 40), label = clean(lb.value, 24);
+        const name = clean(nm.value, 40), label = clean(lb.value, 24), subject = clean(sb.value, 40);
         if (!name) { msg.textContent = 'Enter a first name.'; return; }
         const dup = students.find((x) => x.id !== s.id && nameKey(x.name) === nameKey(name) && nameKey(x.label || '') === nameKey(label));
         if (dup) { msg.textContent = `You already have ${full(dup)}. Give this student a different year or class.`; return; }
-        try { await TP.students.update(s.id, { name, label }); } catch { msg.textContent = 'Could not save that. Please try again.'; return; }
-        s.name = name; s.label = label || null; renaming = false; render();
+        const patch = { name, label };
+        if (subject !== (s.subject || '')) patch.subject = subject; // only sent when it changed, so a student can be renamed before the subject column exists
+        try { await TP.students.update(s.id, patch); } catch { msg.textContent = 'Could not save that. Please try again.'; return; }
+        s.name = name; s.label = label || null; if ('subject' in patch) s.subject = subject || null; renaming = false; render();
       });
       box.append(f, msg);
       return box;
@@ -360,7 +391,7 @@
       h('a', { class: 'btn primary', href: 'builder.html', text: 'Build a paper' }),
       h('a', { class: 'btn', href: 'library.html', text: 'Choose questions in the Library' }));
     const manage = h('div', { class: 'stu-manage' },
-      mk('Rename', () => { renaming = true; render(); $('rnName').focus(); }),
+      mk('Edit details', () => { renaming = true; render(); $('rnName').focus(); }),
       mk(s.archived ? 'Restore' : 'Archive', async () => {
         try { await TP.students.update(s.id, { archived: !s.archived }); } catch { TPUI.toast('Could not save that. Please try again.'); return; }
         s.archived = !s.archived; render();
@@ -398,8 +429,6 @@
     const tile = (l, v) => h('div', { class: 'stat' }, h('span', { text: l }), h('b', { text: v }));
     root.append(h('div', { class: 'statstrip' }, tile('Assigned', String(S.assigned.length)), tile('Completed', String(S.completed.length)), tile('Marked', String(S.marked.length)), tile('Average score', S.avg == null ? '–' : `${S.avg}%`)));
     root.append(TPCal.folderSection(s));
-    const strip = recentStrip(s);
-    if (strip) root.append(strip);
 
     const sec = h('section', { class: 'stu-sec', 'aria-labelledby': 'papersH' });
     const counts = { all: list.length, assigned: S.assigned.length, completed: S.completed.length, marked: S.marked.length };
@@ -417,6 +446,8 @@
     else shown.forEach((a) => box.append(asgRow(a, s)));
     sec.append(box);
     root.append(sec);
+    const strip = recentStrip(s); // recently built papers come after the papers already assigned
+    if (strip) root.append(strip);
 
     // notes: saved when you pause typing or leave the box
     const ta = h('textarea', { id: 'stuNotes', rows: '4', maxlength: '2000', placeholder: `Anything worth remembering about ${s.name}: goals, topics to revisit, exam dates.` });
@@ -454,14 +485,14 @@
     $('folderView').hidden = !folder;
     if (!folder) {
       flushNotes = () => {};
-      $('stuEyebrow').textContent = 'Students';
+      $('stuEyebrow').hidden = true; $('stuLead').hidden = true; // the list needs only its title
       $('stu-title').textContent = 'Your students';
-      $('stuLead').textContent = 'Each student has a folder holding every paper and set of questions you assign to them.';
       document.title = 'Students | TutorPortal';
       drawList();
       drawRecent();
       return;
     }
+    $('stuEyebrow').hidden = false; $('stuLead').hidden = false;
     $('stuEyebrow').replaceChildren(link(h('a', { href: 'students.html', text: '← All students' }), null));
     if (!s) {
       flushNotes = () => {};
@@ -472,7 +503,7 @@
       return;
     }
     $('stu-title').textContent = s.name;
-    $('stuLead').textContent = [s.label, s.archived ? 'Archived' : null, `Added ${dateFmt(s.created_at)}`].filter(Boolean).join(' · ');
+    $('stuLead').textContent = [s.label, s.subject, s.archived ? 'Archived' : null, `Added ${dateFmt(s.created_at)}`].filter(Boolean).join(' · ');
     document.title = `${s.name} | Students | TutorPortal`;
     drawFolder(s);
     if (focusId) {
@@ -493,7 +524,7 @@
     TPCal.load(); // lessons load after the students are on screen; the calendar and the folder's Lessons section draw themselves when they arrive
   }
 
-  $('addForm').addEventListener('submit', addStudent);
+  $('addStuBtn').addEventListener('click', addStudentDialog);
   $('stuTabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { tab = b.dataset.t; drawList(); } });
   $('stuFind').addEventListener('input', () => { find = $('stuFind').value; drawList(); });
   // the header's "Students" link on this page goes back to the list
