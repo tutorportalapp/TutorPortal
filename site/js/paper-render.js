@@ -4,6 +4,7 @@
   else root.PaperRender = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
+  var GREEK = { a: '\u03b1', b: '\u03b2', c: '\u03b3', d: '\u03b4' };   // parts printed as (α), (β) are stored as (a), (b)
   var ROMAN = ['i','ii','iii','iv','v','vi','vii','viii','ix','x'];
 
   /* ---------- 1. rows ---------- */
@@ -11,16 +12,19 @@
     var m = /^(.+?)-(\d{4})-Q(\d+)((?:\([a-z]+\))*)$/.exec(String(id || '').trim());
     if (!m) return null;
     var t = (m[4].match(/\(([a-z]+)\)/g) || []).map(function (x) { return x.slice(1, -1); });
-    return { school: m[1], year: +m[2], q: +m[3], letter: t[0] || '', roman: t[1] || '',
+    return { school: m[1], year: +m[2], q: +m[3], letter: t[0] || '', roman: t[1] || '', third: t[2] || '',
              qKey: m[1] + '-' + m[2] + '-Q' + m[3] };
   }
   function normaliseRow(r, i) {            // accepts sheet headers or camelCase JSON
     var id = r.id || r.questionId || r['Question ID'], p = parseId(id);
     if (!p) throw new Error('Unrecognised Question ID: ' + id);
-    var marks = r.marks != null ? r.marks : r.Marks;
+    var marks = r.marks != null ? r.marks : r.Marks, text = String(r.text || r.questionText || r['Question text'] || '');
+    ['roman', 'third'].forEach(function (k) {   // show the Greek label the paper prints, when the wording carries it
+      var g = GREEK[p[k]]; if (g && text.indexOf('(' + g + ')') >= 0) p[k] = g;
+    });
     return Object.assign({
       id: id, section: String(r.section || r.Section || ''), marks: Number(marks),
-      text: String(r.text || r.questionText || r['Question text'] || ''), _i: i || 0
+      text: text, _i: i || 0
     }, p);
   }
   function rowOrder(a, b) {
@@ -228,7 +232,9 @@
           if (cut >= 0) extra = extra.slice(0, cut).trim();
           if (extra) { interlude = extra; shown += ' ' + extra; }
         }
-        g.subs.push({ id: r.id, roman: r.roman, marks: r.marks, text: s.sub, interlude: interlude });
+        var head = '', third = r.third && findMarker(s.sub, '\\(' + reEsc(r.third) + '\\)');   // "(ii) stem (α) ..."
+        if (third) { head = s.sub.slice(0, third.index).trim(); s.sub = s.sub.slice(third.index + third.len).trim(); }
+        g.subs.push({ id: r.id, roman: r.roman, third: third ? r.third : '', head: head, marks: r.marks, text: s.sub, interlude: interlude });
       });
     });
     var pres = groups.map(function (g) { return g.pre; });
@@ -293,9 +299,13 @@
         out.push(line(lab, body(g.subs[0], g.figures), mk(g.subs[0].marks)) + after(g.subs[0]));        // (a) text ...... [2 marks]
       } else {
         out.push(line(lab, (g.stem ? '<div class="pq-text">' + f(g.stem) + '</div>' : '') + figs(g.figures), ''));  // (a) stem + figure
+        var romans = [];   // distinct (i), (ii), ... so that (ii)(α) and (ii)(β) count once
         g.subs.forEach(function (s) {
+          var isNew = romans.indexOf(s.roman) < 0; if (isNew) romans.push(s.roman);
+          var rl = s.roman ? '(' + (solo ? String.fromCharCode(97 + romans.indexOf(s.roman)) : s.roman) + ')' : '';
           if (s.interlude) out.push(line('', '<div class="pq-text">' + f(s.interlude) + '</div>', '', 'pq-interlude'));
-          out.push(line(s.roman ? '(' + (solo ? String.fromCharCode(97 + g.subs.indexOf(s)) : s.roman) + ')' : '', '<div class="pq-text">' + f(s.text) + '</div>', mk(s.marks), 'pq-sub') + after(s));
+          if (s.third && isNew) out.push(line(rl, '<div class="pq-text">' + f(s.head) + '</div>', '', 'pq-sub'));
+          out.push(line(s.third ? '(' + s.third + ')' : rl, '<div class="pq-text">' + f(s.text) + '</div>', mk(s.marks), 'pq-sub') + after(s));
         });
       }
       out.push('</div>');

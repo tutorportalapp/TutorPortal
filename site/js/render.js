@@ -303,10 +303,14 @@
     const out = new Map();
     const letters = new Set(u.parts.map((p) => (p.p.match(/^\([a-z]\)/) || [''])[0]).filter(Boolean));
     const solo = u.sec === 'II' && letters.size === 1;
-    u.parts.forEach((p, i) => {
-      if (!solo) return out.set(p.id, p.p);
-      const rom = /^\([a-z]\)(\([ivx]+\))/.exec(p.p);
-      out.set(p.id, rom ? `(${String.fromCharCode(97 + i)})` : '');
+    const greek = { a: 'α', b: 'β', c: 'γ', d: 'δ' }, subs = [];   // parts printed as (α), (β) are stored as (a), (b)
+    u.parts.forEach((p) => {
+      const t = (p.p.match(/\([a-z]+\)/g) || []).map((x) => x.slice(1, -1));
+      const last = t.length > 1 && greek[t[t.length - 1]], isGreek = last && (p.x || '').includes(`(${last})`);
+      if (!solo) return out.set(p.id, isGreek ? t.slice(0, -1).concat(last).map((x) => `(${x})`).join('') : p.p);
+      if (!t[1]) return out.set(p.id, '');
+      if (!subs.includes(t[1])) subs.push(t[1]);
+      out.set(p.id, `(${String.fromCharCode(97 + subs.indexOf(t[1]))})` + (isGreek && t[2] ? `(${last})` : ''));
     });
     return out;
   }
