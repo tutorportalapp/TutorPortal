@@ -15,12 +15,26 @@ const post = async (table, body, onConflict) => {
   const r = await fetch(`${url}/rest/v1/${table}?on_conflict=${onConflict}`, { method: 'POST', headers, body: JSON.stringify(body) });
   if (!r.ok) throw new Error(`${table}: ${r.status} ${await r.text()}`);
 };
-const del = async (table, col, keep) => {
-  // Remove rows no longer in the workbook.
-  const r = await fetch(`${url}/rest/v1/${table}?${col}=not.in.(${keep.map((k) => `"${k.replace(/"/g, '\\"')}"`).join(',')})`, { method: 'DELETE', headers });
-  if (!r.ok) throw new Error(`delete ${table}: ${r.status} ${await r.text()}`);
-};
 const chunks = (a, n = 200) => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, i * n + n));
+const del = async (table, col, keep) => {
+  // Remove rows no longer in the workbook. Reads the stored IDs first and deletes only the stale ones, in small batches:
+  // listing every ID to keep in one address fails once the bank passes about 1,000 questions (headers too large).
+  const kept = new Set(keep), stale = [];
+  for (let last = null; ;) {
+    const after = last === null ? '' : `&${col}=gt.${encodeURIComponent(last)}`;
+    const r = await fetch(`${url}/rest/v1/${table}?select=${col}&order=${col}.asc&limit=1000${after}`, { headers });
+    if (!r.ok) throw new Error(`read ${table}: ${r.status} ${await r.text()}`);
+    const rows = await r.json();
+    if (!rows.length) break;
+    for (const row of rows) if (!kept.has(row[col])) stale.push(row[col]);
+    last = rows[rows.length - 1][col];
+  }
+  for (const c of chunks(stale, 100)) {
+    const list = encodeURIComponent(c.map((k) => `"${k.replace(/["\\]/g, '\\$&')}"`).join(','));
+    const r = await fetch(`${url}/rest/v1/${table}?${col}=in.(${list})`, { method: 'DELETE', headers });
+    if (!r.ok) throw new Error(`delete ${table}: ${r.status} ${await r.text()}`);
+  }
+};
 
 const qs = JSON.parse(fs.readFileSync('build/questions.json', 'utf8'));
 const dg = JSON.parse(fs.readFileSync('build/diagrams.json', 'utf8'));
